@@ -1,0 +1,433 @@
+<style>
+    /* Responsive styles for edit form in modal */
+    @media (max-width: 768px) {
+        .row.g-4 > [class*='col-'] {
+            margin-bottom: 15px;
+        }
+    }
+</style>
+<form method="post" enctype="multipart/form-data" action="/dashboard/tasks/edit/{{ task.id }}/">
+    {% csrf_token %}
+
+    <div class="row g-4">
+        <!-- LEFT SIDE -->
+        <div class="col-md-6">
+            <h5 class="mb-3 fw-bold text-primary">
+                <i class="fas fa-user me-2"></i>Customer Information
+            </h5>
+
+            <div class="form-floating mb-3">
+                <input type="text" name="cust_name" class="form-control" value="{{ task.cust_name }}" required placeholder="Customer Name">
+                <label>Customer Name <span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="text" 
+                       name="cust_phone" 
+                       class="form-control" 
+                       value="{{ task.cust_phone }}" 
+                       required
+                       pattern="^(\+91)?[6-9]\d{9}$"
+                       maxlength="13"
+                       placeholder="Phone Number">
+                <label>Phone Number <span class="text-danger">*</span></label>
+                <div class="invalid-feedback">
+                    Please enter a valid 10-digit phone number (e.g., 9876543210 or +919876543210)
+                </div>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="text" 
+                       name="cust_whatsapp" 
+                       class="form-control" 
+                       value="{{ task.cust_whatsapp }}"
+                       pattern="^(\+91)?[6-9]\d{9}$"
+                       maxlength="13"
+                       placeholder="WhatsApp Number">
+                <label>WhatsApp Number</label>
+                <small class="text-muted">Enter 10-digit number (with or without +91)</small>
+            </div>
+
+            <div class="form-floating mb-3">
+                <textarea name="cust_location" class="form-control" required style="height: 100px" placeholder="Location">{{ task.cust_location }}</textarea>
+                <label>Location <span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="text" 
+                       name="pincode" 
+                       class="form-control" 
+                       value="{{ task.pincode }}" 
+                       required
+                       pattern="^\d{6}$"
+                       maxlength="6"
+                       placeholder="Pincode">
+                <label>Pincode <span class="text-danger">*</span></label>
+                <div class="invalid-feedback">
+                    Please enter a valid 6-digit pincode
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md-6">
+            <h5 class="mb-3 fw-bold text-primary">
+                <i class="fas fa-tasks me-2"></i>Task Details
+            </h5>
+
+            <div class="form-floating mb-3">
+                <select name="category" id="categorySelect" class="form-select" required>
+                    <option value="">Select Category</option>
+                    {% for cat in categories %}
+                        {% if cat.category_type == "primary" %}
+                        <option value="{{ cat.id }}" {% if task.category.id == cat.id %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <label>Category <span class="text-danger">*</span></label>
+            </div>
+
+            <!-- Subcategories -->
+            <div class="col-md-6">
+                <label class="form-label">Subcategories</label>
+                <select name="subcategories" 
+                        id="subcategorySelect" 
+                        class="form-select" 
+                        multiple 
+                        size="5"
+                        data-preselected="{{ selected_subcategory_ids|join:',' }}"
+                    <option value="">Loading...</option>
+                </select>
+                <small class="text-muted">Ctrl+Click to select multiple</small>
+            </div>
+
+            <div class="form-floating mb-3">
+                <textarea name="additional_info" class="form-control" style="height: 100px" placeholder="Additional Info">{{ task.additional_info }}</textarea>
+                <label>Additional Info</label>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Task Image</label>
+                {% if task.task_image %}
+                <div class="mb-3">
+                    <img src="{{ task.task_image.url }}" class="img-fluid rounded border" style="max-height:150px; width: 100%; object-fit: cover;">
+                </div>
+                {% else %}
+                <div class="mb-3 text-center text-muted py-3 border rounded bg-light">
+                    <i class="fas fa-image fa-2x mb-2 d-block"></i>
+                    <small>No image uploaded</small>
+                </div>
+                {% endif %}
+                <input type="file" name="task_image" class="form-control" accept="image/*">
+                <small class="text-muted">Upload new image to replace existing</small>
+            </div>
+
+
+            {% comment %} <div class="form-floating mb-3">
+                <select name="worker" class="form-select">
+                    <option value="">Unassigned</option>
+                    {% for w in workers %}
+                    <option value="{{ w.id }}" {% if task.worker and task.worker.id == w.id %}selected{% endif %}>
+                        {{ w.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <label>Assign Worker</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="text" 
+                       name="worker_name" 
+                       class="form-control" 
+                       value="{{ task.worker_name }}"
+                       placeholder="Worker Name (if manual entry)">
+                <label>Worker Name (if manual entry)</label>
+            </div> {% endcomment %}
+        </div>
+
+        
+        <!-- REPLACE the current worker select dropdowns with this block -->
+
+        <div class="col-12">
+            <hr class="my-4">
+            <h5 class="mb-3 fw-bold text-primary">
+                <i class="fas fa-user-plus me-2"></i>Worker Assignment
+            </h5>
+        </div>
+
+        <!-- Hidden field for actual worker ID -->
+        <input type="hidden" name="worker" value="{{ task.worker.id|default:'' }}">
+
+        <!-- Display Fields (Readonly) -->
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" 
+                    class="form-control" 
+                    name="worker_display" 
+                    value="{{ task.worker.name|default:'' }}" 
+                    readonly 
+                    placeholder="Selected Worker">
+                <label>Selected Worker</label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" 
+                    name="worker_phone" 
+                    class="form-control" 
+                    value="{{ task.worker.phone|default:'' }}" 
+                    readonly>
+                <label>Worker Phone</label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" 
+                    name="worker_category" 
+                    class="form-control" 
+                    value="{{ task.worker.primary_category.name|default:'' }}" 
+                    readonly>
+                <label>Worker Category</label>
+            </div>
+        </div>
+
+        <!-- Assign Worker Button -->
+        <div class="col-md-6 d-flex align-items-end">
+            <button type="button" 
+                    class="btn btn-outline-primary w-100 py-3" 
+                    onclick="openAssignWorkerModal()">
+                <i class="fas fa-search me-2"></i>
+                {% if task.worker %}Change Worker{% else %}Assign Worker{% endif %}
+            </button>
+        </div>
+
+
+        <!-- SCHEDULE SECTION -->
+        <div class="col-12">
+            <hr class="my-4">
+            <h5 class="mb-3 fw-bold text-primary">
+                <i class="fas fa-calendar me-2"></i>Schedule
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="datetime-local" 
+                       name="schedule_date"
+                       value="{{ task.schedule_date|date:'Y-m-d\\TH:i' }}"
+                       class="form-control" 
+                       required>
+                <label>Schedule Date <span class="text-danger">*</span></label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="date" 
+                       name="day_service_done"
+                       value="{{ task.day_service_done|date:'Y-m-d' }}"
+                       class="form-control">
+                <label>Service Done Date</label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <select name="status" class="form-select">
+                    {% for key,label in task.STATUS_CHOICES %}
+                    <option value="{{ key }}" {% if task.status == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <label>Status</label>
+            </div>
+        </div>
+
+        <!-- PAYMENT & FEEDBACK SECTION -->
+        <div class="col-12">
+            <hr class="my-4">
+            <h5 class="mb-3 fw-bold text-primary">
+                <i class="fas fa-money-bill me-2"></i>Payment & Feedback
+            </h5>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input name="payment_received_amt" 
+                       type="number" 
+                       step="0.01"
+                       class="form-control" 
+                       value="{{ task.payment_received_amt|default:0 }}"
+                       min="0"
+                       placeholder="Payment Received">
+                <label>Payment Received (₹)</label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input name="rating" type="number" step="0.1" min="0" max="5" class="form-control"  value="{{ task.rating|default:'' }}" placeholder="e.g. 4.5">
+                <label>Rating</label>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="form-floating mb-3">
+                <textarea name="feedback" class="form-control" style="height: 100px" placeholder="Feedback">{{ task.feedback }}</textarea>
+                <label>Feedback</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-top px-0 py-3 mt-4 bg-light">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-2"></i>Cancel
+        </button>
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-2"></i>Save Changes
+        </button>
+    </div>
+</form>
+
+<script>
+// Validation for Phone, WhatsApp, and Pincode
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to validate Phone number
+    function validatePhone(input) {
+        const value = input.value.trim();
+        if (value === '') {
+            input.setCustomValidity('');
+            return true;
+        }
+        
+        const cleaned = value.replace(/[\s-]/g, '');
+        const pattern = /^(\+91)?[6-9]\d{9}$/;
+        
+        if (pattern.test(cleaned)) {
+            input.setCustomValidity('');
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } else {
+            input.setCustomValidity('Please enter a valid 10-digit phone number starting with 6, 7, 8, or 9');
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            return false;
+        }
+    }
+    
+    // Function to validate WhatsApp number
+    function validateWhatsApp(input) {
+        const value = input.value.trim();
+        if (value === '') {
+            input.setCustomValidity('');
+            return true;
+        }
+        
+        const cleaned = value.replace(/[\s-]/g, '');
+        const pattern = /^(\+91)?[6-9]\d{9}$/;
+        
+        if (pattern.test(cleaned)) {
+            input.setCustomValidity('');
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } else {
+            input.setCustomValidity('Please enter a valid 10-digit WhatsApp number starting with 6, 7, 8, or 9');
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            return false;
+        }
+    }
+    
+    // Function to validate Pincode
+    function validatePincode(input) {
+        const value = input.value.trim();
+        if (value === '') {
+            input.setCustomValidity('');
+            return true;
+        }
+        
+        const pattern = /^\d{6}$/;
+        
+        if (pattern.test(value)) {
+            input.setCustomValidity('');
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } else {
+            input.setCustomValidity('Pincode must be exactly 6 digits');
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            return false;
+        }
+    }
+    
+    // Add event listeners
+    const phoneInputs = document.querySelectorAll('input[name="cust_phone"]');
+    phoneInputs.forEach(input => {
+        input.addEventListener('input', function() { validatePhone(this); });
+        input.addEventListener('blur', function() { validatePhone(this); });
+    });
+    
+    const whatsappInputs = document.querySelectorAll('input[name="cust_whatsapp"]');
+    whatsappInputs.forEach(input => {
+        input.addEventListener('input', function() { validateWhatsApp(this); });
+        input.addEventListener('blur', function() { validateWhatsApp(this); });
+    });
+    
+    const pincodeInputs = document.querySelectorAll('input[name="pincode"]');
+    pincodeInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+            validatePincode(this);
+        });
+        input.addEventListener('blur', function() { validatePincode(this); });
+    });
+    
+    // Validate form on submit
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            const phoneFields = form.querySelectorAll('input[name="cust_phone"]');
+            phoneFields.forEach(field => {
+                if (field.value.trim() !== '' && !validatePhone(field)) {
+                    isValid = false;
+                }
+            });
+            
+            const whatsappFields = form.querySelectorAll('input[name="cust_whatsapp"]');
+            whatsappFields.forEach(field => {
+                if (field.value.trim() !== '' && !validateWhatsApp(field)) {
+                    isValid = false;
+                }
+            });
+            
+            const pincodeFields = form.querySelectorAll('input[name="pincode"]');
+            pincodeFields.forEach(field => {
+                if (field.value.trim() !== '' && !validatePincode(field)) {
+                    isValid = false;
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const firstInvalid = form.querySelector('.is-invalid');
+                if (firstInvalid) {
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstInvalid.focus();
+                }
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    }
+});
+</script>

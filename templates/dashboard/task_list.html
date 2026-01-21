@@ -1,0 +1,890 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h3 class="mb-0">🧰 Task Management</h3>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+      <i class="fas fa-plus me-1"></i><span class="d-none d-sm-inline">Create Task</span><span class="d-sm-none">Create</span>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" class="row g-2 mb-3">
+
+  <!-- Customer -->
+  <div class="col-lg-2 col-md-4 col-sm-6 col-12">
+    <input type="text" name="search" class="form-control"
+           placeholder="Customer name / phone"
+           value="{{ selected.search }}">
+  </div>
+
+  <!-- Status -->
+  <div class="col-lg-2 col-md-4 col-sm-6 col-12">
+    <select name="status" class="form-select">
+      <option value="">All Status</option>
+      {% for key, label in status_choices %}
+        <option value="{{ key }}"
+          {% if selected.status == key %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Category -->
+  <div class="col-lg-2 col-md-4 col-sm-6 col-12">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}"
+          {% if selected.category == cat.id %}selected{% endif %}>
+          {{ cat.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Worker -->
+  <div class="col-lg-2 col-md-4 col-sm-6 col-12">
+    <input type="text" name="worker" class="form-control"
+           placeholder="Worker name"
+           value="{{ selected.worker }}">
+  </div>
+
+  <!-- Location -->
+  <div class="col-lg-2 col-md-4 col-sm-6 col-12">
+    <select name="location" class="form-select">
+      <option value="">All Locations</option>
+      {% for loc in locations %}
+        <option value="{{ loc.id }}"
+          {% if selected.location == loc.id %}selected{% endif %}>
+          {{ loc.city }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Schedule Date -->
+  <div class="col-lg-1 col-md-4 col-sm-6 col-12">
+    <input type="date" name="date"
+           class="form-control"
+           value="{{ selected.date }}">
+  </div>
+
+  <!-- Actions -->
+  <div class="col-lg-1 col-md-4 col-sm-6 col-12 d-flex gap-1">
+    <button class="btn btn-secondary flex-fill">Filter</button>
+    <a href="{% url 'dashboard:task_list' %}"
+       class="btn btn-light flex-fill">Reset</a>
+  </div>
+
+</form> 
+  <!-- Task Table -->
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Category</th>
+          <th>Worker</th>
+          <th>Status</th>
+          <th>Schedule Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ t.cust_name }}<br></td>
+          <td>{{ t.category.name }}</td>
+          <td>{% if t.worker %}{{ t.worker.name }}{% else %}<em>Unassigned</em>{% endif %}</td>
+          <td>
+            <span class="badge {% if t.status == 'completed' %}bg-success{% elif t.status == 'active' %}bg-warning{% else %}bg-secondary{% endif %}">
+              {{ t.status|title }}
+            </span>
+          </td>
+          <td>{{ t.schedule_date|date:"d M Y" }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              <a href="{% url 'dashboard:task_detail' t.id %}" class="btn btn-sm btn-info">View</a>
+              <button class="btn btn-sm btn-primary" onclick="openEditTaskModal('{{ t.id }}')">
+                Edit
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="confirmDelete('{{ t.id }}')">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center">No tasks found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create Task Modal -->
+<div class="modal fade" id="createTaskModal" tabindex="-1" aria-labelledby="createTaskModalLabel">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Task</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard:task_add' %}">
+        {% csrf_token %}
+        
+        <div class="modal-body" style="max-height:70vh; overflow-y:auto;">
+        
+        <div class="row g-3">
+
+            <!-- Customer Fields -->
+            <div class="col-md-6">
+              <label class="form-label">Customer Name</label>
+              <input type="text" name="cust_name" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Phone Number</label>
+              <input type="text" name="cust_phone" class="form-control" required pattern="\d{10}" maxlength="10">
+            </div>
+            
+
+            
+            <!-- WhatsApp Number + Same as Phone (Compact Row) -->
+            <div class="col-md-6">
+                <label class="form-label">WhatsApp Number</label>
+                <div class="input-group">
+                    <input type="text" name="cust_whatsapp" class="form-control"
+                          required pattern="\d{10}" maxlength="10" placeholder="WhatsApp Number">
+
+                    <div class="input-group-text">
+                        <input class="form-check-input mt-0" 
+                              type="checkbox" 
+                              id="sameWhatsappCheck" 
+                              title="Same as Phone Number">
+                    </div>
+                </div>
+                <small class="text-muted">Check to copy phone number</small>
+            </div>
+
+
+            <div class="col-md-6">
+              <label class="form-label">Pincode</label>
+              <input type="text" name="pincode" class="form-control" required pattern="\d{6}" maxlength="6">
+            </div>
+            
+
+            <div class="col-12">
+              <label class="form-label">Location</label>
+              <textarea name="cust_location" class="form-control" required></textarea>
+            </div>
+
+           <!-- Category -->
+            <select name="category" id="categorySelect" class="form-select" required>
+              <option value="">Select Category</option>
+              {% for cat in categories %}
+                {% if cat.category_type == "primary" %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+
+
+            <!-- Subcategories -->
+            <div class="col-md-6">
+              <label class="form-label">Subcategories</label>
+              <select name="subcategories" id="subcategorySelect" class="form-select" multiple>
+                  <option value="">Select Category First</option>
+              </select>
+              <small class="text-muted">Ctrl+Click to select multiple</small>
+            </div>
+
+
+              <!-- Additional Info -->
+            <div class="col-12">
+              <label class="form-label">Additional Info</label>
+              <textarea name="additional_info" class="form-control"></textarea>
+            </div>
+
+            <!-- Image -->
+            <div class="col-12">
+              <label class="form-label">Task Image</label>
+              <input type="file" name="task_image" class="form-control">
+            </div>
+
+            <input type="hidden" name="worker">
+
+            <input type="hidden" name="requirement_id">
+
+            <div class="col-md-6">
+              <label class="form-label">Selected Worker</label>
+              <input type="text" class="form-control" name="worker_display" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Worker Phone</label>
+              <input type="text" name="worker_phone" class="form-control" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Worker Category</label>
+              <input type="text" name="worker_category" class="form-control" readonly>
+            </div>
+
+            <!-- NEW -->
+            <button type="button" class="btn btn-outline-primary" onclick="openAssignWorkerModal()">
+                Assign Worker
+            </button>
+
+            <!-- Schedule Date -->
+            <div class="col-md-6">
+              <label class="form-label">Schedule Date</label>
+              <input type="datetime-local" name="schedule_date" class="form-control" required>
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="pending">Pending</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <!-- Payment -->
+            <div class="col-md-6">
+              <label class="form-label">Payment Received</label>
+              <input type="number" step="0.01" name="payment_received_amt" class="form-control" value="0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button class="btn btn-primary">Save Task</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div class="modal fade" id="editTaskModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Task</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" id="editTaskFormContainer">
+        <!-- AJAX Loaded Form Will Appear Here -->
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Global assign worker modal (empty body - content loaded via AJAX) -->
+<div class="modal fade" id="assignWorkerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Assign Worker</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="assignWorkerModalBody">
+         <div class="text-center py-4"><div class="spinner-border"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+function openEditTaskModal(taskId) {
+    fetch(`/dashboard/tasks/edit/${taskId}/`)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById("editTaskFormContainer").innerHTML = html;
+            new bootstrap.Modal(document.getElementById("editTaskModal")).show();
+        });
+}
+
+// helper to get csrf token cookie
+function getCookie(name) {
+    const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+}
+
+function openAssignWorkerModal() {
+    // 🔥 Get current task category from open modal
+    const categorySelect = document.querySelector(
+        "#createTaskModal.show #categorySelect, " +
+        "#editTaskModal.show #categorySelect"
+    );
+    const taskCategoryId = categorySelect ? categorySelect.value : "";
+
+    fetch(`/dashboard/tasks/assign-workers/?ajax=1&primary_category=${taskCategoryId}`)
+        .then(r => r.text())
+        .then(html => {
+            document.getElementById("assignWorkerModalBody").innerHTML = html;
+            new bootstrap.Modal(document.getElementById("assignWorkerModal")).show();
+            
+            initWorkerPopupFilters();
+        });
+}
+
+
+document.addEventListener('click', function (e) {
+    if (!e.target.classList.contains('assign-worker')) return;
+
+    const wid = e.target.dataset.id;
+    const name = e.target.dataset.name;
+    const phone = e.target.dataset.phone;
+    const category = e.target.dataset.category;
+
+    // 🔥 Detect if we are inside EDIT modal or CREATE modal
+    let modalForm;
+
+    if (document.querySelector('#editTaskModal.show')) {
+        // EDIT MODAL
+        modalForm = document.querySelector('#editTaskModal form');
+    } 
+    else {
+        // CREATE MODAL
+        modalForm = document.querySelector('#createTaskModal form');
+    }
+
+    // Update correct modal fields
+    modalForm.querySelector("input[name='worker']").value = wid;
+    modalForm.querySelector("input[name='worker_display']").value = name;
+    modalForm.querySelector("input[name='worker_phone']").value = phone;
+    modalForm.querySelector("input[name='worker_category']").value = category;
+
+    bootstrap.Modal.getInstance(
+        document.getElementById('assignWorkerModal')
+    ).hide();
+});
+
+function confirmDelete(taskId) {
+    if (!confirm("Are you sure you want to delete this task?")) return;
+
+    fetch(`/dashboard/tasks/delete/${taskId}/`, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken")
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert("Error deleting task.");
+        }
+    });
+}
+
+/* ---------------------------------------------
+   SUBCATEGORY LOADER (Works for Create + Edit)
+----------------------------------------------*/
+
+// Main loader function for any modal
+function initSubcategoryLoader(modalSelector) {
+    const modal = document.querySelector(modalSelector);
+    if (!modal) return;
+
+    const categorySelect = modal.querySelector("#categorySelect");
+    const subSelect = modal.querySelector("#subcategorySelect");
+
+    if (!categorySelect || !subSelect) return;
+
+    // When category changes, load new subcategories
+    categorySelect.addEventListener("change", function () {
+        const parentId = this.value;
+        loadSubcategories(parentId, subSelect, []);  // no preselected on manual change
+    });
+
+    // If EDIT modal already has category, auto-load with pre-selected subs
+    const preselected = subSelect.dataset.preselected
+        ? JSON.parse(subSelect.dataset.preselected)
+        : [];
+
+    if (categorySelect.value) {
+        loadSubcategories(categorySelect.value, subSelect, preselected);
+    }
+}
+
+
+/* ---------------------------------------------
+   AJAX FUNCTION TO LOAD SUBCATEGORIES
+----------------------------------------------*/
+function loadSubcategories(parentId, subSelect, preselected = []) {
+
+    // Clear previous options
+    subSelect.innerHTML = '<option>Loading...</option>';
+
+    if (!parentId) {
+        subSelect.innerHTML = '<option value="">Select Category First</option>';
+        return;
+    }
+
+    fetch(`/categories/get-subcategories/${parentId}/`)
+        .then(r => r.json())
+        .then(data => {
+            subSelect.innerHTML = "";
+
+            if (!data.subcategories.length) {
+                subSelect.innerHTML = '<option value="">No Subcategories Found</option>';
+                return;
+            }
+
+            data.subcategories.forEach(sub => {
+                const opt = document.createElement("option");
+                opt.value = sub.id;
+                opt.textContent = sub.name;
+
+                // Auto-select saved ones during EDIT
+                if (preselected.includes(sub.id)) {
+                    opt.selected = true;
+                }
+
+                subSelect.appendChild(opt);
+            });
+        })
+        .catch(() => {
+            subSelect.innerHTML = '<option value="">Error Loading Data</option>';
+        });
+}
+
+
+/* ---------------------------------------------
+   INITIALIZE FOR CREATE MODAL
+----------------------------------------------*/
+document.addEventListener("DOMContentLoaded", function () {
+    initSubcategoryLoader("#createTaskModal");
+});
+
+
+/* ---------------------------------------------
+   INITIALIZE FOR EDIT MODAL (after loading HTML)
+----------------------------------------------*/
+function openEditTaskModal(taskId) {
+    fetch(`/dashboard/tasks/edit/${taskId}/`)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById("editTaskFormContainer").innerHTML = html;
+
+            // Re-initialize everything after content loads
+            setTimeout(() => {
+                initSubcategoryLoader("#editTaskModal");
+                initWhatsappSync("#editTaskModal");
+            }, 100);
+
+            new bootstrap.Modal(document.getElementById("editTaskModal")).show();
+        });
+}
+
+function initSubcategoryLoader(modalSelector) {
+    const modal = document.querySelector(modalSelector);
+    if (!modal) return;
+
+    const categorySelect = modal.querySelector("#categorySelect");
+    const subSelect = modal.querySelector("#subcategorySelect");
+
+    if (!categorySelect || !subSelect) return;
+
+    // Extract preselected from context (injected via template)
+    const preselected = window.currentTaskSubcategories || [];
+
+    categorySelect.addEventListener("change", function () {
+        loadSubcategories(this.value, subSelect, []);
+    });
+
+    // Load on open if category already selected
+    if (categorySelect.value) {
+        loadSubcategories(categorySelect.value, subSelect, preselected);
+    }
+}
+
+
+function initWhatsappSync(modalSelector) {
+    const modal = document.querySelector(modalSelector);
+    if (!modal) return;
+
+    const phone = modal.querySelector("input[name='cust_phone']");
+    const whatsapp = modal.querySelector("input[name='cust_whatsapp']");
+    const checkbox = modal.querySelector("#sameWhatsappCheck, #sameWhatsappCheckEdit");
+
+    if (!phone || !whatsapp || !checkbox) return;
+
+    // When checkbox toggled
+    checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+            whatsapp.value = phone.value;
+            whatsapp.readOnly = true;
+        } else {
+            whatsapp.readOnly = false;
+        }
+    });
+
+    // Auto-update whenever the phone changes
+    phone.addEventListener("input", () => {
+        if (checkbox.checked) {
+            whatsapp.value = phone.value;
+        }
+    });
+
+    // If checkbox was pre-checked (Edit case)
+    if (checkbox.checked) {
+        whatsapp.value = phone.value;
+        whatsapp.readOnly = true;
+    }
+}
+initWhatsappSync("#createTaskModal");
+
+
+document.querySelector("input[name='pincode']").addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+});
+
+document.querySelector("input[name='cust_phone']").addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+});
+
+document.getElementById("filter-btn").addEventListener("click", function () {
+
+    let params = new URLSearchParams();
+
+    params.append("ajax", 1);
+    params.append("name", document.getElementById("filter-name").value);
+    params.append("age_min", document.getElementById("filter-age-min").value);
+    params.append("age_max", document.getElementById("filter-age-max").value);
+    params.append("category", document.getElementById("filter-category").value);
+
+    let subs = Array.from(document.getElementById("filter-subcategory").selectedOptions)
+                    .map(opt => opt.value);
+    subs.forEach(s => params.append("subcategories", s));
+
+    params.append("date", document.getElementById("filter-date").value);
+    params.append("same_location", document.getElementById("filter-location").checked ? "1" : "0");
+
+    // 🔥 Pass Task Location (Important!)
+    params.append("task_location", document.querySelector("input[name='pincode']").value);
+
+    fetch("/dashboard/tasks/assign-workers/?" + params.toString())
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById("worker-table-container").innerHTML = html;
+        });
+});
+
+
+
+</script>
+
+{% if selected_subcategory_ids %}
+{{ selected_subcategory_ids|json_script:"selected-subcategory-ids" }}
+<script>
+    window.currentTaskSubcategories = JSON.parse(document.getElementById('selected-subcategory-ids').textContent);
+</script>
+{% else %}
+<script>
+    window.currentTaskSubcategories = [];
+</script>
+{% endif %}
+
+<style>
+.page-header {
+    position: sticky;
+    top: 0;
+    background: #212529;
+    color: white;
+    z-index: 2;
+    padding: 12px 15px;
+    font-weight: 600;
+}
+
+.table-horizontal-scroll td,
+.table-horizontal-scroll th {
+    white-space: nowrap;
+    padding: 12px 15px;
+    vertical-align: middle;
+}
+
+.table-horizontal-scroll tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-horizontal-scroll tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.table-horizontal-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+.table-horizontal-scroll::-webkit-scrollbar-thumb {
+    background: #aaa;
+    border-radius: 10px;
+}
+.table-horizontal-scroll::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
+
+/* Action Buttons Spacing */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.action-buttons .btn {
+    margin: 0;
+    min-width: 70px;
+    font-size: 0.875rem;
+    padding: 6px 12px;
+}
+
+/* Improved Container Spacing */
+.task-management-container {
+    padding: 20px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Filter Section Enhancement */
+.filter-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+/* Header Enhancement */
+.page-header {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.page-header h3 {
+    margin: 0;
+    color: #212529;
+    font-weight: 600;
+}
+
+/* Validation Styles */
+.form-control.is-valid {
+    border-color: #28a745;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6 .4.4.4-.4m0 4.8-.4-.4-.4.4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-control.is-valid:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 10px;
+    }
+    
+    .task-management-container {
+        padding: 15px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .page-header h3 {
+        font-size: 1.25rem;
+    }
+    
+    h3 {
+        font-size: 1.25rem;
+    }
+
+    .filter-section {
+        padding: 15px;
+    }
+
+    .filter-section .row {
+        margin: 0;
+    }
+
+    .filter-section .col-md-3,
+    .filter-section .col-md-2 {
+        margin-bottom: 10px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .action-buttons .btn {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .table-horizontal-scroll {
+        font-size: 0.875rem;
+    }
+
+    .table-horizontal-scroll th,
+    .table-horizontal-scroll td {
+        padding: 8px 10px;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 8px 6px;
+        white-space: nowrap;
+    }
+    
+    .table td:last-child {
+        white-space: normal;
+    }
+    
+    .table td .d-flex {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .table td .btn {
+        width: 100%;
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+
+    .modal-dialog {
+        margin: 10px;
+        max-width: calc(100% - 20px);
+    }
+    
+    .modal-dialog.modal-lg {
+        max-width: calc(100% - 20px);
+    }
+}
+
+@media (max-width: 480px) {
+    .task-management-container {
+        padding: 10px;
+    }
+
+    .page-header {
+        padding: 12px;
+    }
+
+    .page-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    h3 {
+        font-size: 1.1rem;
+    }
+
+    .filter-section {
+        padding: 12px;
+    }
+
+    .table-horizontal-scroll {
+        font-size: 0.75rem;
+    }
+
+    .table-horizontal-scroll th,
+    .table-horizontal-scroll td {
+        padding: 6px 8px;
+    }
+    
+    .table {
+        font-size: 0.75rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 6px 4px;
+    }
+    
+    .table td .btn {
+        font-size: 0.7rem;
+        padding: 3px 6px;
+    }
+
+    /* Modal Scrolling Fix */
+    .modal-dialog {
+        margin: 5px;
+        max-width: calc(100% - 10px);
+    }
+    
+    .modal-dialog-scrollable .modal-content {
+        max-height: 98vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-dialog-scrollable .modal-body {
+        overflow-y: auto;
+        max-height: calc(98vh - 120px);
+        -webkit-overflow-scrolling: touch;
+        padding: 15px;
+    }
+    
+    .modal-body .row {
+        margin: 0;
+    }
+    
+    .modal-body .col-md-6,
+    .modal-body .col-12 {
+        padding: 0 8px;
+        margin-bottom: 12px;
+    }
+}
+</style>
+{% endblock %}

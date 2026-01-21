@@ -1,0 +1,498 @@
+<!-- templates/dashboard/base.html - FINAL FIXED VERSION -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} - ServiceConnect</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        /* Sidebar - Always visible and fixed on desktop/laptop */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #1a1f35 0%, #2d3748 100%);
+            color: white;
+            overflow-y: auto;
+            z-index: 1030;
+        }
+        
+        /* Bootstrap offcanvas-lg: on large screens, sidebar is always visible */
+        @media (min-width: 992px) {
+            .sidebar.offcanvas-lg {
+                transform: none !important;
+                visibility: visible !important;
+            }
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .sidebar-header img {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            width: auto;
+            margin-bottom: 15px;
+            object-fit: contain;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            filter: brightness(1.1) contrast(1.1);
+        }
+        
+        .sidebar-header p {
+            color: rgba(255,255,255,0.95);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Mobile sidebar header */
+        .sidebar-header-mobile {
+            padding: 15px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header-mobile img {
+            max-width: 100%;
+            height: auto;
+            max-height: 120px;
+            width: auto;
+            margin-bottom: 10px;
+            object-fit: contain;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            filter: brightness(1.1) contrast(1.1);
+        }
+        
+        .sidebar-header-mobile p {
+            color: rgba(255,255,255,0.95);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+            margin-bottom: 0;
+        }
+        
+        .sidebar-header-mobile .logo-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        /* Hide icon when image is present on mobile */
+        .sidebar-header-mobile:has(img[src]) .logo-icon {
+            display: none;
+        }
+        
+        .sidebar-header-mobile img[style*="display: none"] ~ .logo-icon {
+            display: block;
+        }
+        
+        .offcanvas-header {
+            padding: 0;
+            border-bottom: none;
+            position: relative;
+        }
+        
+        .offcanvas-header .btn-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            padding: 8px;
+            opacity: 0.8;
+        }
+        
+        .offcanvas-header .btn-close:hover {
+            opacity: 1;
+        }
+        
+        .sidebar-header .logo-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Hide icon when image is present */
+        .sidebar-header:has(img[src]) .logo-icon {
+            display: none;
+        }
+        
+        /* Show icon when image fails to load */
+        .sidebar-header img[style*="display: none"] ~ .logo-icon {
+            display: block;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 30px;
+        }
+        
+        /* Main content - always shifted on desktop */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 12px;
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-width));
+            box-sizing: border-box;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        @media (min-width: 1400px) {
+            .main-content {
+                padding: 15px;
+            }
+        }
+        
+        /* Mobile only - Bootstrap offcanvas handles sidebar visibility */
+        @media (max-width: 991.98px) {
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 15px 10px;
+            }
+            
+            .mobile-toggle {
+                display: block !important;
+            }
+            
+            .sidebar-header {
+                padding: 15px;
+            }
+            
+            .sidebar-menu {
+                padding: 15px 0;
+            }
+            
+            .sidebar-menu a {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            /* Ensure offcanvas backdrop works */
+            .offcanvas-backdrop {
+                z-index: 1029;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 10px 8px;
+            }
+            
+            .mobile-toggle {
+                width: 42px;
+                height: 42px;
+                font-size: 1.4rem;
+                top: 10px;
+                left: 10px;
+            }
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .top-bar h4 {
+            font-size: 1.3rem;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .top-bar .date-time {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        @media (max-width: 576px) {
+            .top-bar {
+                padding: 12px 15px;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .top-bar > div:first-child {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .top-bar h4 {
+                font-size: 1.1rem;
+                text-align: center;
+            }
+            
+            .top-bar .date-time {
+                width: 100%;
+                justify-content: space-between;
+                font-size: 0.875rem;
+            }
+        }
+        
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1100;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            font-size: 1.6rem;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-toggle:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+        }
+        
+        .mobile-toggle i {
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Hamburger button - only visible on mobile -->
+    <button class="mobile-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashboardSidebar">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar - Bootstrap offcanvas-lg: visible on desktop, offcanvas on mobile -->
+    <div class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="dashboardSidebar" aria-labelledby="dashboardSidebarLabel">
+
+        <div class="offcanvas-header d-lg-none">
+            <div class="sidebar-header-mobile w-100">
+                <img src="{% static 'images/sahayak-circle-logo.png' %}" alt="Sahayak Circle Logo" onerror="this.onerror=null; this.style.display='none';">
+                <i class="fas fa-tools logo-icon"></i>
+                <p class="mb-0 small">Admin Dashboard</p>
+            </div>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"></button>
+        </div>
+        
+        <div class="sidebar-header d-none d-lg-block">
+            <img src="{% static 'images/sahayak-circle-logo.png' %}" alt="Sahayak Circle Logo" onerror="this.onerror=null; this.style.display='none';">
+            <i class="fas fa-tools logo-icon"></i>
+            <p class="mb-0 small">Admin Dashboard</p>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-home me-2"></i> Dashboard
+            </a>
+            
+            <div class="px-3 pt-3 pb-2 text-uppercase small" style="opacity: 0.7;">
+                Main Buckets
+            </div>
+            
+            <a href="{% url 'dashboard:worker_list' %}" class="{% if 'worker' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-users me-2"></i> Workers
+            </a>
+            
+            <a href="{% url 'dashboard:task_list' %}" class="{% if 'task' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-tasks me-2"></i> Tasks
+            </a>
+            
+            <a href="{% url 'dashboard:task_log_history' %}" class="{% if 'log' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-history me-2"></i> Task Logs
+            </a>
+            
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 10px;">
+            
+            <a href="/{{ ADMIN_URL }}" target="_blank">
+                <i class="fas fa-cog me-2"></i> Django Admin
+            </a>
+            
+            <a href="{% url 'dashboard:logout' %}">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+            </a>
+        </div>
+        
+        <div class="px-3 py-3 border-top d-none d-lg-block" style="border-color: rgba(255,255,255,0.1); position: absolute; bottom: 0; width: 100%;">
+            <small class="d-block text-center" style="opacity: 0.7;">
+                <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+            </small>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div>
+                <h4 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
+            </div>
+            <div class="date-time">
+                <span class="text-muted">
+                    <i class="fas fa-calendar me-1"></i> <span class="d-none d-sm-inline">{{ today|date:"d M Y" }}</span><span class="d-sm-none">{{ today|date:"d/m/y" }}</span>
+                </span>
+                <span class="text-muted">
+                    <i class="fas fa-clock me-1"></i> <span id="current-time"></span>
+                </span>
+            </div>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                <strong>
+                    {% if message.tags == 'success' %}
+                        <i class="fas fa-check-circle"></i> Success!
+                    {% elif message.tags == 'error' %}
+                        <i class="fas fa-exclamation-circle"></i> Error!
+                    {% else %}
+                        <i class="fas fa-info-circle"></i>
+                    {% endif %}
+                </strong>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Toggle hamburger icon to X when sidebar opens/closes
+        const mobileToggle = document.querySelector('.mobile-toggle');
+        const dashboardSidebar = document.getElementById('dashboardSidebar');
+        
+        if (mobileToggle && dashboardSidebar) {
+            dashboardSidebar.addEventListener('show.bs.offcanvas', function () {
+                const icon = mobileToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+            
+            dashboardSidebar.addEventListener('hide.bs.offcanvas', function () {
+                const icon = mobileToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        }
+        
+        // Close sidebar on mobile after clicking a link
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    const offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('dashboardSidebar'));
+                    if (offcanvas) {
+                        offcanvas.hide();
+                    }
+                }
+            });
+        });
+        
+        // Ensure proper responsive behavior on window resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                // Force reflow to ensure proper layout
+                document.body.offsetHeight;
+            }, 250);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

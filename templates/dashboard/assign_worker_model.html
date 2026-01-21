@@ -1,0 +1,141 @@
+<!-- Filters (no <form> tag!) -->
+<div class="row g-3 mb-3 p-3 bg-light rounded">
+  <!-- Search -->
+  <div class="col-lg-3 col-md-6 col-sm-12 col-12">
+    <input id="filter-search" type="text" class="form-control" 
+           placeholder="Name / Phone / Aadhaar"
+           value="{{ selected.search }}">
+  </div>
+
+  <!-- Status -->
+  <div class="col-lg-2 col-md-6 col-sm-6 col-12">
+    <select id="filter-status" class="form-select">
+      <option value="">All Status</option>
+      <option value="pending" {% if selected.status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="under_review" {% if selected.status == 'under_review' %}selected{% endif %}>Under Review</option>
+      <option value="verified" {% if selected.status == 'verified' %}selected{% endif %}>Verified</option>
+      <option value="rejected" {% if selected.status == 'rejected' %}selected{% endif %}>Rejected</option>
+    </select>
+  </div>
+
+  <!-- Category -->
+  <div class="col-lg-2 col-md-6 col-sm-6 col-12">
+    <select id="filter-category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if selected.primary_category == cat.id %}selected{% endif %}>
+        {{ cat.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Location -->
+  <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+    <input id="filter-location" type="text" class="form-control" 
+           value="{{ selected.location }}" 
+           placeholder="Area / Street / Pincode">
+  </div>
+
+  <!-- Date -->
+  <div class="col-lg-2 col-md-6 col-sm-6 col-12">
+    <input id="filter-date" type="date" class="form-control" value="{{ selected.date }}">
+  </div>
+
+  <!-- Filter Button -->
+  <div class="col-12 mt-2 d-flex gap-2">
+    <button id="filter-workers-btn" class="btn btn-primary flex-fill">🔍 <span class="d-none d-sm-inline">Filter Workers</span><span class="d-sm-none">Filter</span></button>
+    <button id="reset-filters-btn" class="btn btn-secondary flex-fill">Reset</button>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    .row.g-3 {
+      padding: 12px !important;
+    }
+    
+    .form-control,
+    .form-select {
+      font-size: 0.9rem;
+      padding: 6px 10px;
+    }
+    
+    #filter-workers-btn,
+    #reset-filters-btn {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .row.g-3 {
+      padding: 10px !important;
+    }
+    
+    .form-control,
+    .form-select {
+      font-size: 0.85rem;
+      padding: 5px 8px;
+    }
+    
+    #filter-workers-btn,
+    #reset-filters-btn {
+      font-size: 0.85rem;
+      padding: 6px 10px;
+    }
+  }
+</style>
+
+<!-- Your existing table -->
+<div id="worker-table-container">
+  {% include 'dashboard/assign_worker_table.html' %}
+</div>
+
+
+
+<script>
+function openAssignWorkerModal() {
+    // 🔥 Debug: Check which modal is open and what category is selected
+    const createCategory = document.querySelector("#createTaskModal.show #categorySelect")?.value;
+    const editCategory = document.querySelector("#editTaskModal.show #categorySelect")?.value;
+    
+    const taskCategoryId = createCategory || editCategory || "";
+    
+    console.log("🔍 Found category:", taskCategoryId, {
+        createModal: !!document.querySelector("#createTaskModal.show"),
+        editModal: !!document.querySelector("#editTaskModal.show")
+    });
+
+    const url = `/dashboard/tasks/assign-workers/?ajax=1&primary_category=${taskCategoryId}`;
+    console.log("📡 Opening popup with URL:", url);
+    
+    fetch(url)
+        .then(r => r.text())
+        .then(html => {
+            document.getElementById("assignWorkerModalBody").innerHTML = html;
+            new bootstrap.Modal(document.getElementById("assignWorkerModal")).show();
+            initWorkerPopupFilters();
+        });
+}
+
+function openAssignWorkerModal() {
+    setTimeout(() => {  // Wait for category to be selected
+        const categorySelect = document.querySelector(
+            "#createTaskModal.show #categorySelect, #editTaskModal.show #categorySelect"
+        );
+        const taskCategoryId = categorySelect ? categorySelect.value : "";
+        
+        fetch(`/dashboard/tasks/assign-workers/?ajax=1&primary_category=${taskCategoryId}`)
+            .then(r => r.text())
+            .then(html => {
+                document.getElementById("assignWorkerModalBody").innerHTML = html;
+                new bootstrap.Modal(document.getElementById("assignWorkerModal")).show();
+                initWorkerPopupFilters();
+            });
+    }, 100);
+}
+
+
+
+</script>

@@ -1,0 +1,7 @@
+{
+  "name": "SahayakCircle",
+  "description": "A professional platform connecting skilled service workers with customers, featuring a comprehensive admin dashboard for task management and worker assignments.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

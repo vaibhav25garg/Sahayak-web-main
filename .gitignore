@@ -1,0 +1,13 @@
+node_modules/
+venv/
+.env
+__pycache__/
+*.log
+*.mp4
+*.zip
+*.pdf
+*.psd
+*.ai
+*.mov
+dist/
+build/

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>Sahayak Circle | Worker Verification</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      background: #fff;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      font-weight: bold;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .id     { background: #ffeb3b; }
+    .exp    { background: #e1f5fe; }
+    .beh    { background: #dcedc8; }
+    .edu    { background: #ffe0b2; }
+    .legal  { background: #ffccbc; }
+    .avail  { background: #c8e6c9; }
+    .other  { background: #bbdefb; }
+    .verify { background: #e1bee7; }
+    .result { background: #c5e1a5; }
+
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .inline-options {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .inline-options label {
+      display: inline-block;
+      margin-right: 12px;
+      font-weight: 400;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 12px;
+      margin-right: 8px;
+    }
+
+    .next {
+      background: #000;
+      color: #fff;
+    }
+
+    .prev {
+      background: #ccc;
+      color: #000;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    h3 {
+      margin-top: 25px;
+      color: #333;
+      font-size: 18px;
+    }
+
+    #breakdown_table {
+      margin-top: 15px;
+    }
+
+    #breakdown_table th {
+      background: #f0f0f0;
+      font-weight: bold;
+    }
+
+    #breakdown_table tbody tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- ================= PAGE 1 : IDENTITY VERIFICATION ================= -->
+    <section id="p1">
+      <span class="badge id">IDENTITY VERIFICATION</span>
+
+      <label for="name_ok">1. नाम कन्फर्मेशन</label>
+      <div class="inline-options">
+        <input type="checkbox" id="name_ok">
+        <label for="name_ok">नाम आधार / आईडी से मैच करता है</label>
+      </div>
+
+      <label>2. क्या आपका आधार कार्ड का पता और आप जहाँ अभी रहते हैं वह पता एक ही है?</label>
+      <div class="inline-options">
+        <input type="radio" id="addr_yes" name="addr" value="yes">
+        <label for="addr_yes">YES</label>
+
+        <input type="radio" id="addr_no" name="addr" value="no">
+        <label for="addr_no">NO</label>
+      </div>
+
+      <div id="addr_box" class="hidden">
+        <label for="curr_addr">यदि NO तो वर्तमान पता लिखें</label>
+        <input type="text" id="curr_addr">
+      </div>
+
+      <label for="stay_years">3. कितने समय से यहाँ रह रहे हैं? (साल में)</label>
+      <input type="number" id="stay_years" min="0">
+
+      <div class="error" id="e1"></div>
+      <button type="button" class="next" data-next="2">Next</button>
+    </section>
+
+    <!-- ================= PAGE 2 : EXPERIENCE & SKILL ================= -->
+    <section id="p2" class="hidden">
+      <span class="badge exp">EXPERIENCE & SKILL</span>
+
+      <label>4. आपने किस तरह के काम के लिए आवेदन करवाया था?</label>
+
+      <table>
+        <tr>
+          <th>WORK (CHECK BOX)</th>
+          <th>आप इस तरह का काम कितने समय से कर रहे हैं? (0 IF &lt; 1)</th>
+          <th>आखिरी काम आपने कब किया था? (&lt; 3 MONTH पर टिक करें)</th>
+        </tr>
+
+        <tr>
+          <td>
+            <input type="checkbox" class="work" id="work_clean" data-key="clean">
+            <label for="work_clean">CLEANING</label>
+          </td>
+          <td><input type="number" id="clean_exp" min="0" disabled></td>
+          <td>
+            <input type="checkbox" id="clean_recent" disabled>
+            <label for="clean_recent">Recent (&lt; 3 months)</label>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <input type="checkbox" class="work" id="work_plumb" data-key="plumb">
+            <label for="work_plumb">PLUMBING</label>
+          </td>
+          <td><input type="number" id="plumb_exp" min="0" disabled></td>
+          <td>
+            <input type="checkbox" id="plumb_recent" disabled>
+            <label for="plumb_recent">Recent (&lt; 3 months)</label>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <input type="checkbox" class="work" id="work_elec" data-key="elec">
+            <label for="work_elec">ELECTRIC</label>
+          </td>
+          <td><input type="number" id="elec_exp" min="0" disabled></td>
+          <td>
+            <input type="checkbox" id="elec_recent" disabled>
+            <label for="elec_recent">Recent (&lt; 3 months)</label>
+          </td>
+        </tr>
+      </table>
+
+      <div class="error" id="e2"></div>
+      <button type="button" class="prev" data-prev="1">Back</button>
+      <button type="button" class="next" data-next="3">Next</button>
+    </section>
+
+    <!-- ================= PAGE 3 : BEHAVIOR & RESPONSIBILITY ================= -->
+    <section id="p3" class="hidden">
+      <span class="badge beh">BEHAVIOR & RESPONSIBILITY</span>
+
+      <label>5. अगर customer complaint करे कि काम ठीक नहीं हुआ, तो आप क्या करोगे?</label>
+      <div class="inline-options">
+        <input type="radio" id="b1_poor" name="b1" value="poor">
+        <label for="b1_poor">POOR</label>
+
+        <input type="radio" id="b1_avg" name="b1" value="average">
+        <label for="b1_avg">AVERAGE</label>
+
+        <input type="radio" id="b1_good" name="b1" value="good">
+        <label for="b1_good">GOOD</label>
+      </div>
+
+      <label>6. अगर ग्राहक के घर में काम करते समय गलती से कुछ टूट जाए</label>
+      <div class="inline-options">
+        <input type="radio" id="b2_poor" name="b2" value="poor">
+        <label for="b2_poor">POOR</label>
+
+        <input type="radio" id="b2_avg" name="b2" value="average">
+        <label for="b2_avg">AVERAGE</label>
+
+        <input type="radio" id="b2_good" name="b2" value="good">
+        <label for="b2_good">GOOD</label>
+      </div>
+
+      <label>7. अगर कोई customer बिना वजह गुस्सा करे या चिल्लाए</label>
+      <div class="inline-options">
+        <input type="radio" id="b3_poor" name="b3" value="poor">
+        <label for="b3_poor">POOR</label>
+
+        <input type="radio" id="b3_avg" name="b3" value="average">
+        <label for="b3_avg">AVERAGE</label>
+
+        <input type="radio" id="b3_good" name="b3" value="good">
+        <label for="b3_good">GOOD</label>
+      </div>
+
+      <label>8. अगर customer काम के बाद payment delay करे</label>
+      <div class="inline-options">
+        <input type="radio" id="b4_poor" name="b4" value="poor">
+        <label for="b4_poor">POOR</label>
+
+        <input type="radio" id="b4_avg" name="b4" value="average">
+        <label for="b4_avg">AVERAGE</label>
+
+        <input type="radio" id="b4_good" name="b4" value="good">
+        <label for="b4_good">GOOD</label>
+      </div>
+
+      <div class="error" id="e3"></div>
+      <button type="button" class="prev" data-prev="2">Back</button>
+      <button type="button" class="next" data-next="4">Next</button>
+    </section>
+
+    <!-- ================= PAGE 4 : EDUCATION & LANGUAGE ================= -->
+    <section id="p4" class="hidden">
+      <span class="badge edu">EDUCATION & LANGUAGE</span>
+
+      <label>9. आप कितने पढ़े-लिखे हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="edu_none" name="edu" value="none">
+        <label for="edu_none">अनपढ़</label>
+
+        <input type="radio" id="edu_10" name="edu" value="10th">
+        <label for="edu_10">10वीं तक</label>
+
+        <input type="radio" id="edu_12" name="edu" value="12th">
+        <label for="edu_12">12वीं तक</label>
+
+        <input type="radio" id="edu_grad" name="edu" value="graduate">
+        <label for="edu_grad">स्नातक</label>
+      </div>
+
+      <label>10. क्या आप local language जानते हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="local_yes" name="local" value="yes">
+        <label for="local_yes">YES</label>
+
+        <input type="radio" id="local_no" name="local" value="no">
+        <label for="local_no">NO</label>
+      </div>
+
+      <label>11. Hindi बोल सकते हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="hindi_yes" name="hindi" value="yes">
+        <label for="hindi_yes">YES</label>
+
+        <input type="radio" id="hindi_no" name="hindi" value="no">
+        <label for="hindi_no">NO</label>
+      </div>
+
+      <div class="error" id="e4"></div>
+      <button type="button" class="prev" data-prev="3">Back</button>
+      <button type="button" class="next" data-next="5">Next</button>
+    </section>
+
+    <!-- ================= PAGE 5 : LEGAL BACKGROUND ================= -->
+    <section id="p5" class="hidden">
+      <span class="badge legal">LEGAL BACKGROUND</span>
+
+      <label>12.1 क्या आप कभी किसी police case में involved रहे हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="police_yes" name="police" value="yes">
+        <label for="police_yes">YES</label>
+
+        <input type="radio" id="police_no" name="police" value="no">
+        <label for="police_no">NO</label>
+      </div>
+
+      <div id="agree_box" class="hidden">
+        <label>12.2 यदि 12.1 NO then क्या आप verification के लिए agree हो?</label>
+        <div class="inline-options">
+          <input type="radio" id="agree_yes" name="agree" value="yes">
+          <label for="agree_yes">YES</label>
+
+          <input type="radio" id="agree_no" name="agree" value="no">
+          <label for="agree_no">NO</label>
+        </div>
+      </div>
+
+      <div class="error" id="e5"></div>
+      <button type="button" class="prev" data-prev="4">Back</button>
+      <button type="button" class="next" data-next="6">Next</button>
+    </section>
+
+    <!-- ================= PAGE 6 : AVAILABILITY & TRAVEL ================= -->
+    <section id="p6" class="hidden">
+      <span class="badge avail">AVAILABILITY & TRAVEL</span>
+
+      <label>13. क्या आप emergency service यानी कहीं तुरंत काम करना हो तो वहां जा सकते हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="emer_yes" name="emer" value="yes">
+        <label for="emer_yes">YES</label>
+
+        <input type="radio" id="emer_no" name="emer" value="no">
+        <label for="emer_no">NO</label>
+      </div>
+
+      <label for="travel_km">14. आप काम के लिए कितनी किलोमीटर दूर तक जा सकते हो?</label>
+      <input type="number" id="travel_km" min="0">
+
+      <div class="error" id="e6"></div>
+      <button type="button" class="prev" data-prev="5">Back</button>
+      <button type="button" class="next" data-next="7">Next</button>
+    </section>
+
+    <!-- ================= PAGE 7 : OTHER ================= -->
+    <section id="p7" class="hidden">
+      <span class="badge other">OTHER</span>
+
+      <label for="current_work">15. अभी आप कौनसा काम कर रहे हो या कहाँ काम कर रहे हो?</label>
+      <input type="text" id="current_work">
+
+      <label for="daily_income">16. आप daily लगभग कितना रुपये कमा लेते हो?</label>
+      <input type="number" id="daily_income" min="0">
+
+      <label>17. क्या आप कहीं एक-दो घंटे के काम के लिए वहाँ जा सकते हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="short_job_yes" name="short_job" value="yes">
+        <label for="short_job_yes">YES</label>
+
+        <input type="radio" id="short_job_no" name="short_job" value="no">
+        <label for="short_job_no">NO</label>
+      </div>
+
+      <label>18. क्या आपके पास अपने काम के लिए खुद के tools / equipment हैं?</label>
+      <div class="inline-options">
+        <input type="radio" id="tools_yes" name="tools" value="yes">
+        <label for="tools_yes">YES</label>
+
+        <input type="radio" id="tools_no" name="tools" value="no">
+        <label for="tools_no">NO</label>
+      </div>
+
+      <label>19. आप आमतौर पर customer से charge कैसे करते हो?</label>
+      <div class="inline-options">
+        <input type="radio" id="charge_hourly" name="charge" value="hourly">
+        <label for="charge_hourly">HOURLY</label>
+
+        <input type="radio" id="charge_task" name="charge" value="per_task">
+        <label for="charge_task">PER TASK</label>
+
+        <input type="radio" id="charge_fixed" name="charge" value="fixed_rate">
+        <label for="charge_fixed">FIXED RATE</label>
+      </div>
+
+      <div class="error" id="e7"></div>
+      <button type="button" class="prev" data-prev="6">Back</button>
+      <button type="button" class="next" data-next="8">Next</button>
+    </section>
+
+    <!-- ================= PAGE 8 : VERIFIER OBSERVATION ================= -->
+    <section id="p8" class="hidden">
+      <span class="badge verify">VERIFIER OBSERVATION</span>
+
+      <label>क्या worker call के दौरान confident था?</label>
+      <div class="inline-options">
+        <input type="radio" id="v1_yes" name="v1" value="yes">
+        <label for="v1_yes">YES</label>
+
+        <input type="radio" id="v1_no" name="v1" value="no">
+        <label for="v1_no">NO</label>
+      </div>
+
+      <label>क्या आपको लगा कि worker झूठ बोल रहा है?</label>
+      <div class="inline-options">
+        <input type="radio" id="v2_yes" name="v2" value="yes">
+        <label for="v2_yes">YES</label>
+
+        <input type="radio" id="v2_no" name="v2" value="no">
+        <label for="v2_no">NO</label>
+      </div>
+
+      <label>क्या उसने basic etiquettes follow की?</label>
+      <div class="inline-options">
+        <input type="radio" id="v3_yes" name="v3" value="yes">
+        <label for="v3_yes">YES</label>
+
+        <input type="radio" id="v3_no" name="v3" value="no">
+        <label for="v3_no">NO</label>
+      </div>
+
+      <label>क्या वह Hindi में fluent था?</label>
+      <div class="inline-options">
+        <input type="radio" id="v4_yes" name="v4" value="yes">
+        <label for="v4_yes">YES</label>
+
+        <input type="radio" id="v4_no" name="v4" value="no">
+        <label for="v4_no">NO</label>
+      </div>
+
+      <label>क्या वह basic English words समझ पा रहा था?</label>
+      <div class="inline-options">
+        <input type="radio" id="v5_yes" name="v5" value="yes">
+        <label for="v5_yes">YES</label>
+
+        <input type="radio" id="v5_no" name="v5" value="no">
+        <label for="v5_no">NO</label>
+      </div>
+
+      <label>Verification के दौरान worker से बात करके आपका overall feeling क्या था?</label>
+      <div class="inline-options">
+        <input type="radio" id="v6_poor" name="v6" value="poor">
+        <label for="v6_poor">POOR</label>
+
+        <input type="radio" id="v6_avg" name="v6" value="avg">
+        <label for="v6_avg">AVG</label>
+
+        <input type="radio" id="v6_excellent" name="v6" value="excellent">
+        <label for="v6_excellent">EXCELLENT</label>
+      </div>
+
+      <div class="error" id="e8"></div>
+      <button type="button" class="prev" data-prev="7">Back</button>
+      <button type="button" id="finishBtn">Finish</button>
+    </section>
+
+    <!-- ================= RESULT PAGE WITH SECTION BREAKDOWN ================= -->
+    <section id="result" class="hidden">
+      <span class="badge result">FINAL RESULT</span>
+      <h2 id="final_status"></h2>
+      <p id="final_score"></p>
+
+      <h3>Section-wise Breakdown</h3>
+      <table id="breakdown_table">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Score</th>
+            <th>Max</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- JS से rows आएंगी -->
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <script>
+    // Utility: show a given page and hide others
+    function showPage(pageNumber) {
+      const allSections = document.querySelectorAll('section, #result');
+      allSections.forEach(sec => sec.classList.add('hidden'));
+
+      const targetId = pageNumber === 'result' ? 'result' : 'p' + pageNumber;
+      const target = document.getElementById(targetId);
+      if (target) target.classList.remove('hidden');
+    }
+
+    // Address toggle
+    document.querySelectorAll('input[name="addr"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const addrBox = document.getElementById('addr_box');
+        addrBox.classList.toggle('hidden', radio.value !== 'no');
+      });
+    });
+
+    // Work experience enable/disable
+    document.querySelectorAll('.work').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const key = checkbox.dataset.key;
+        const expInput = document.getElementById(key + '_exp');
+        const recentInput = document.getElementById(key + '_recent');
+        const enabled = checkbox.checked;
+        if (expInput) expInput.disabled = !enabled;
+        if (recentInput) recentInput.disabled = !enabled;
+      });
+    });
+
+    // Police verification extra question
+    document.querySelectorAll('input[name="police"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const agreeBox = document.getElementById('agree_box');
+        agreeBox.classList.toggle('hidden', radio.value !== 'no');
+      });
+    });
+
+    // Navigation buttons (Next / Back) with validation
+    document.querySelectorAll('button.next').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const currentStep = parseInt(btn.dataset.next, 10) - 1;
+        const nextStep = btn.dataset.next;
+        const valid = validateStep(currentStep);
+        if (!valid) return;
+        showPage(nextStep);
+      });
+    });
+
+    document.querySelectorAll('button.prev').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prevStep = btn.dataset.prev;
+        showPage(prevStep);
+      });
+    });
+
+    document.getElementById('finishBtn').addEventListener('click', () => {
+      const valid = validateStep(8);
+      if (!valid) return;
+      showResult();
+    });
+
+    // Step-wise validation
+    function validateStep(step) {
+      const errorEl = document.getElementById('e' + step);
+      if (errorEl) errorEl.textContent = '';
+
+      let isValid = true;
+
+      switch (step) {
+        case 1: {
+          const nameOk = document.getElementById('name_ok');
+          const stayYears = document.getElementById('stay_years');
+          if (!nameOk.checked || !stayYears.value) {
+            isValid = false;
+          }
+          break;
+        }
+
+        case 2: {
+          const anyWork = document.querySelector('.work:checked');
+          if (!anyWork) {
+            isValid = false;
+          }
+          break;
+        }
+
+        case 3: {
+          const groups = ['b1', 'b2', 'b3', 'b4'];
+          isValid = groups.every(name => !!document.querySelector('input[name="' + name + '"]:checked'));
+          break;
+        }
+
+        case 4: {
+          const edu = document.querySelector('input[name="edu"]:checked');
+          const local = document.querySelector('input[name="local"]:checked');
+          const hindi = document.querySelector('input[name="hindi"]:checked');
+          if (!edu || !local || !hindi) {
+            isValid = false;
+          }
+          break;
+        }
+
+        case 5: {
+          const police = document.querySelector('input[name="police"]:checked');
+          if (!police) {
+            isValid = false;
+          } else if (police.value === 'no') {
+            const agree = document.querySelector('input[name="agree"]:checked');
+            if (!agree) isValid = false;
+          }
+          break;
+        }
+
+        case 6: {
+          const emer = document.querySelector('input[name="emer"]:checked');
+          const travelKm = document.getElementById('travel_km');
+          if (!emer || !travelKm.value) {
+            isValid = false;
+          }
+          break;
+        }
+
+        case 7: {
+          const charge = document.querySelector('input[name="charge"]:checked');
+          if (!charge) {
+            isValid = false;
+          }
+          break;
+        }
+
+        case 8: {
+          const groups = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'];
+          isValid = groups.every(name => !!document.querySelector('input[name="' + name + '"]:checked'));
+          break;
+        }
+
+        default:
+          isValid = true;
+      }
+
+      if (!isValid && errorEl) {
+        errorEl.textContent = 'सभी आवश्यक उत्तर भरें';
+      }
+
+      return isValid;
+    }
+
+    // ================== FINAL SCORE LOGIC WITH SECTION BREAKDOWN ==================
+    function showResult() {
+      let totalScore = 0;
+
+      // Section-wise scores object
+      const sectionScores = {
+        experience: 0,   // Page 2 (+ stay duration)
+        behavior: 0,     // Page 3
+        education: 0,    // Page 4
+        legal: 0,        // Page 5
+        availability: 0, // Page 6
+        other: 0,        // Page 7
+        verifier: 0      // Page 8
+      };
+
+      // ========== PAGE 2: EXPERIENCE & SKILL (25) ==========
+      (function () {
+        const stayYearsEl = document.getElementById('stay_years');
+        const stayYears = stayYearsEl && stayYearsEl.value ? Number(stayYearsEl.value) : 0;
+        let stayScore = 0;
+
+        if (stayYears >= 3) {
+          stayScore = 5;
+        } else if (stayYears >= 1) {
+          stayScore = 3;
+        }
+
+        let workScore = 0;
+        const workCheckboxes = document.querySelectorAll('.work');
+
+        workCheckboxes.forEach(cb => {
+          if (!cb.checked) return;
+          const key = cb.dataset.key;
+
+          const expInput = document.getElementById(key + '_exp');
+          const recentInput = document.getElementById(key + '_recent');
+          const years = expInput && expInput.value ? Number(expInput.value) : 0;
+
+          if (years >= 3) {
+            workScore += 4;
+          } else if (years >= 1) {
+            workScore += 2;
+          }
+
+          if (recentInput && recentInput.checked) {
+            workScore += 2;
+          }
+        });
+
+        let page2Raw = stayScore + workScore;
+        if (page2Raw > 25) page2Raw = 25;
+        sectionScores.experience = page2Raw;
+        totalScore += page2Raw;
+      })();
+
+      // ========== PAGE 3: BEHAVIOR & RESPONSIBILITY (20) ==========
+      (function () {
+        const groups = ['b1', 'b2', 'b3', 'b4'];
+        let behaviorRaw = 0;
+
+        groups.forEach(name => {
+          const selected = document.querySelector('input[name="' + name + '"]:checked');
+          if (!selected) return;
+
+          switch (selected.value) {
+            case 'poor':
+              behaviorRaw += 0;
+              break;
+            case 'average':
+              behaviorRaw += 2;
+              break;
+            case 'good':
+              behaviorRaw += 5;
+              break;
+          }
+        });
+
+        if (behaviorRaw > 20) behaviorRaw = 20;
+        sectionScores.behavior = behaviorRaw;
+        totalScore += behaviorRaw;
+      })();
+
+      // ========== PAGE 4: EDUCATION & LANGUAGE (10) ==========
+      (function () {
+        let eduScore = 0;
+
+        const edu = document.querySelector('input[name="edu"]:checked');
+        if (edu) {
+          switch (edu.value) {
+            case 'graduate':
+              eduScore += 4;
+              break;
+            case '12th':
+              eduScore += 3;
+              break;
+            case '10th':
+              eduScore += 2;
+              break;
+            case 'none':
+              eduScore += 0;
+              break;
+          }
+        }
+
+        const local = document.querySelector('input[name="local"]:checked');
+        if (local && local.value === 'yes') {
+          eduScore += 3;
+        }
+
+        const hindi = document.querySelector('input[name="hindi"]:checked');
+        if (hindi && hindi.value === 'yes') {
+          eduScore += 3;
+        }
+
+        if (eduScore > 10) eduScore = 10;
+        sectionScores.education = eduScore;
+        totalScore += eduScore;
+      })();
+
+      // ========== PAGE 5: LEGAL BACKGROUND (15) - UPDATED LOGIC ==========
+      (function () {
+        let legalScore = 0;
+
+        const police = document.querySelector('input[name="police"]:checked');
+        if (police) {
+          if (police.value === 'yes') {
+            // Police case involved = 0 score
+            legalScore = 0;
+          } else if (police.value === 'no') {
+            // No police case - check verification agreement
+            const agree = document.querySelector('input[name="agree"]:checked');
+            if (agree) {
+              if (agree.value === 'yes') {
+                // 12.1 NO + 12.2 YES = Full 15 points
+                legalScore = 15;
+              } else if (agree.value === 'no') {
+                // 12.1 NO + 12.2 NO = 0 points (AS REQUESTED)
+                legalScore = 0;
+              }
+            }
+          }
+        }
+
+        sectionScores.legal = legalScore;
+        totalScore += legalScore;
+      })();
+
+      // ========== PAGE 6: AVAILABILITY & TRAVEL (10) ==========
+      (function () {
+        let availScore = 0;
+
+        const emer = document.querySelector('input[name="emer"]:checked');
+        if (emer && emer.value === 'yes') {
+          availScore += 5;
+        }
+
+        const travelKmEl = document.getElementById('travel_km');
+        const travelKm = travelKmEl && travelKmEl.value ? Number(travelKmEl.value) : 0;
+
+        if (travelKm >= 15) {
+          availScore += 5;
+        } else if (travelKm >= 5) {
+          availScore += 3;
+        }
+
+        if (availScore > 10) availScore = 10;
+        sectionScores.availability = availScore;
+        totalScore += availScore;
+      })();
+
+      // ========== PAGE 7: OTHER (5) ==========
+      (function () {
+        let otherScore = 0;
+
+        const shortJob = document.querySelector('input[name="short_job"]:checked');
+        if (shortJob && shortJob.value === 'yes') {
+          otherScore += 2;
+        }
+
+        const tools = document.querySelector('input[name="tools"]:checked');
+        if (tools && tools.value === 'yes') {
+          otherScore += 3;
+        }
+
+        if (otherScore > 5) otherScore = 5;
+        sectionScores.other = otherScore;
+        totalScore += otherScore;
+      })();
+
+      // ========== PAGE 8: VERIFIER OBSERVATION (15) ==========
+      (function () {
+        let raw = 0;
+
+        const v1 = document.querySelector('input[name="v1"]:checked');
+        if (v1 && v1.value === 'yes') raw += 5;
+
+        const v2 = document.querySelector('input[name="v2"]:checked');
+        if (v2 && v2.value === 'no') raw += 5;
+
+        const v3 = document.querySelector('input[name="v3"]:checked');
+        if (v3 && v3.value === 'yes') raw += 5;
+
+        const v4 = document.querySelector('input[name="v4"]:checked');
+        if (v4 && v4.value === 'yes') raw += 3;
+
+        const v5 = document.querySelector('input[name="v5"]:checked');
+        if (v5 && v5.value === 'yes') raw += 2;
+
+        const v6 = document.querySelector('input[name="v6"]:checked');
+        if (v6) {
+          switch (v6.value) {
+            case 'excellent':
+              raw += 5;
+              break;
+            case 'avg':
+              raw += 3;
+              break;
+            case 'poor':
+              raw += 0;
+              break;
+          }
+        }
+
+        const verifierScore = Math.round((raw / 25) * 15);
+        sectionScores.verifier = verifierScore;
+        totalScore += verifierScore;
+      })();
+
+      // ========== FINAL STATUS & RISK BAND ==========
+      let status = 'CONDITIONAL';
+      if (totalScore >= 80) {
+        status = 'APPROVED';
+      } else if (totalScore < 50) {
+        status = 'REJECTED';
+      }
+
+      let riskBand = 'Medium Risk';
+      if (totalScore >= 80) {
+        riskBand = 'Low Risk';
+      } else if (totalScore < 50) {
+        riskBand = 'High Risk';
+      }
+
+      document.getElementById('final_status').textContent =
+        'STATUS: ' + status + ' (' + riskBand + ')';
+      document.getElementById('final_score').textContent =
+        'TOTAL SCORE: ' + totalScore + ' / 100';
+
+      // ========== BUILD BREAKDOWN TABLE ==========
+      const breakdownMax = {
+        experience: 25,
+        behavior: 20,
+        education: 10,
+        legal: 15,
+        availability: 10,
+        other: 5,
+        verifier: 15
+      };
+
+      const labels = {
+        experience: 'Experience & Stability',
+        behavior: 'Behavior & Responsibility',
+        education: 'Education & Language',
+        legal: 'Legal Background',
+        availability: 'Availability & Travel',
+        other: 'Other Factors',
+        verifier: 'Verifier Observation'
+      };
+
+      const tbody = document.querySelector('#breakdown_table tbody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        Object.keys(sectionScores).forEach(key => {
+          const tr = document.createElement('tr');
+
+          const tdLabel = document.createElement('td');
+          tdLabel.textContent = labels[key];
+
+          const tdScore = document.createElement('td');
+          tdScore.textContent = sectionScores[key];
+
+          const tdMax = document.createElement('td');
+          tdMax.textContent = breakdownMax[key];
+
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdScore);
+          tr.appendChild(tdMax);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      showPage('result');
+    }
+  </script>
+</body>
+</html>
