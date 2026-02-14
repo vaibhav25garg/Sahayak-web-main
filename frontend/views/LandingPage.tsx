@@ -1,9 +1,8 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-// import { CATEGORIES, SERVICES, SUB_CATEGORIES, CATEGORY_DESCRIPTIONS } from '../constants';
+import { CATEGORIES, SERVICES, SUB_CATEGORIES, CATEGORY_DESCRIPTIONS } from '../constants';
 import { Category, Task, Worker } from '../types';
 import { useLanguage } from '../App';
-
 
 interface LandingPageProps {
   navigateTo: (view: any, data?: any) => void;
@@ -20,22 +19,6 @@ const FAQ_ITEMS = [
   { q: "faq_q3", a: "faq_a3" },
   { q: "faq_q4", a: "faq_a4" }
 ];
-
-const [categories, setCategories] = useState<Category[]>([]);
-const [loadingCategories, setLoadingCategories] = useState(true);
-
-const getCategoryName = (categoryId: string) => {
-  return categories.find(c => c.id === categoryId)?.name || '';
-};
-
-useEffect(() => {
-  fetch('/public/api/categories/')
-    .then(res => res.json())
-    .then(data => {
-      if (data.success) setCategories(data.data);
-    });
-}, []);
-
 
 // Helper function to get image for sub-category
 const getSubCategoryImage = (category: Category, subCategory: string): string => {
@@ -86,34 +69,31 @@ const getSubCategoryImage = (category: Category, subCategory: string): string =>
   return imageMap[subCategory] || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=400';
 };
 
-  const LandingPage: React.FC<LandingPageProps> = ({ 
-    navigateTo, 
-    setTasks, 
-    onNewTask, 
-    onRegisterWorker, 
-    externalCategoryTrigger,
-    onFormClosed
-  }) => {
+const LandingPage: React.FC<LandingPageProps> = ({ 
+  navigateTo, 
+  setTasks, 
+  onNewTask, 
+  onRegisterWorker, 
+  externalCategoryTrigger,
+  onFormClosed
+}) => {
   const { t, lang } = useLanguage();
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [showWorkerForm, setShowWorkerForm] = useState(false);
-  const [selectedDetailCategoryId, setSelectedDetailCategoryId] = useState<string | null>(null);
+  const [selectedDetailCategory, setSelectedDetailCategory] = useState<Category | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const servicesRef = useRef<HTMLElement>(null);
   const providerSectionRef = useRef<HTMLElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
-  const aadharFrontRef = useRef<HTMLInputElement>(null);
-  const aadharBackRef = useRef<HTMLInputElement>(null);
-  const selfieRef = useRef<HTMLInputElement>(null);
-
+  
   const [formData, setFormData] = useState({
-    name: '', phone: '', city: '', pincode: '', address: '', landmark: '', categoryId: '',
+    name: '', phone: '', city: '', pincode: '', address: '', landmark: '', category: '' as Category | '',
     subCategories: [] as string[], description: '', date: ''
   });
 
   const [providerData, setProviderData] = useState({
     fullName: '', phone: '', whatsapp: '', whatsappSame: false, age: '', dob: '', aadhar: '', 
-    pincode: '', address: '', category: '', subCategories: [] as string[]
+    pincode: '', address: '', category: '' as Category | '', subCategories: [] as string[]
   });
 
   // Handle category triggers from navigation
@@ -153,98 +133,55 @@ const getSubCategoryImage = (category: Category, subCategory: string): string =>
     }
   };
 
-  const handleSubmitRequest = async (e: React.FormEvent) => {
+  const handleSubmitRequest = (e: React.FormEvent) => {
     e.preventDefault();
-
-    const fd = new FormData();
-
-    fd.append("name", formData.name);
-    fd.append("phone", formData.phone);
-    fd.append("city", formData.city);
-    fd.append("pincode", formData.pincode);
-    fd.append("address", formData.address);
-    fd.append("landmark", formData.landmark);
-    fd.append("category", formData.category as string);
-    fd.append("preferred_date", formData.date);
-
-    // IMPORTANT: Django expects secondary_categories[]
-    formData.subCategories.forEach(sub =>
-      fd.append("secondary_categories", sub)
-    );
-
-    try {
-      const res = await fetch("/public/api/requirement/", {
-        method: "POST",
-        body: fd,
-      });
-
-      if (!res.ok) throw new Error("Submission failed");
-
-      alert("✅ Requirement submitted successfully");
-      handleCloseForm();
-
-      setFormData({
-        name: '',
-        phone: '',
-        city: '',
-        pincode: '',
-        address: '',
-        landmark: '',
-        category: '',
-        subCategories: [],
-        description: '',
-        date: ''
-      });
-
-    } catch (err) {
-      alert("❌ Failed to submit request");
-    }
+    if (!formData.category) return;
+    
+    const newTask: Task = {
+      id: 'T' + Date.now().toString().slice(-4),
+      customerName: formData.name,
+      customerPhone: formData.phone,
+      customerAddress: formData.address,
+      customerCity: formData.city,
+      customerPincode: formData.pincode,
+      customerLandmark: formData.landmark,
+      category: formData.category as Category,
+      subCategories: formData.subCategories,
+      description: formData.description || `Service request for ${formData.category} (${formData.subCategories.join(', ')})`,
+      status: 'Pending',
+      requestedDate: formData.date || new Date().toISOString().split('T')[0],
+      createdAt: new Date().toISOString()
+    };
+    
+    setTasks(prev => [...prev, newTask]);
+    if (onNewTask) onNewTask(newTask);
+    
+    alert(lang === 'hi' ? 'धन्यवाद! आपका अनुरोध दर्ज कर लिया गया है।' : 'Thank you! Your service request has been successfully logged.');
+    
+    handleCloseForm();
+    setFormData({ name: '', phone: '', city: '', pincode: '', address: '', landmark: '', category: '', subCategories: [], description: '', date: '' });
   };
 
-
-  const handleSubmitProvider = async (e: React.FormEvent) => {
+  const handleSubmitProvider = (e: React.FormEvent) => {
     e.preventDefault();
-
-    const fd = new FormData();
-
-    fd.append("name", providerData.fullName);
-    fd.append("phone", providerData.phone);
-    fd.append("whatsapp_no", providerData.whatsapp || providerData.phone);
-    fd.append("age", providerData.age);
-    fd.append("aadhar_no", providerData.aadhar.replace(/\s/g, ""));
-    fd.append("pincode", providerData.pincode);
-    fd.append("address", providerData.address);
-    fd.append("category", providerData.category as string);
-
-    providerData.subCategories.forEach(sub =>
-      fd.append("secondary_categories", sub)
-    );
-
-    if (aadharFrontRef.current?.files?.[0])
-      fd.append("aadhar_img_front", aadharFrontRef.current.files[0]);
-
-    if (aadharBackRef.current?.files?.[0])
-      fd.append("aadhar_img_back", aadharBackRef.current.files[0]);
-
-    if (selfieRef.current?.files?.[0])
-      fd.append("selfie_img", selfieRef.current.files[0]);
-
-    try {
-      const res = await fetch("/public/api/worker/", {
-        method: "POST",
-        body: fd,
-      });
-
-      if (!res.ok) throw new Error("Registration failed");
-
-      alert("✅ Worker registered successfully");
-      setShowWorkerForm(false);
-
-    } catch (err) {
-      alert("❌ Worker registration failed");
-    }
+    if (!providerData.category) return;
+    const newWorker: Worker = {
+      id: 'W' + Math.floor(100 + Math.random() * 900),
+      name: providerData.fullName,
+      dob: providerData.dob,
+      category: providerData.category as Category,
+      rating: 5.0,
+      joinedDate: new Date().toISOString().split('T')[0],
+      phone: providerData.phone,
+      availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      scheduleDates: [],
+      status: 'Active'
+    };
+    if (onRegisterWorker) onRegisterWorker(newWorker);
+    alert(lang === 'hi' ? `सफल! आईडी: ${newWorker.id}` : `Registration successful! Your ID is: ${newWorker.id}`);
+    setProviderData({ fullName: '', phone: '', whatsapp: '', whatsappSame: false, age: '', dob: '', aadhar: '', pincode: '', address: '', category: '', subCategories: [] });
+    setShowWorkerForm(false);
   };
-
 
   const handleBookCategory = (cat: Category) => {
     setFormData({ ...formData, category: cat, subCategories: [] });
@@ -320,9 +257,9 @@ const getSubCategoryImage = (category: Category, subCategory: string): string =>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700">{t('form_category')} *</label>
                   <div className="relative">
-                    <select required className="w-full px-4 py-3 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-green/10 focus:border-brand-green appearance-none bg-white font-medium text-slate-700" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value, subCategories: []})}>
+                    <select required className="w-full px-4 py-3 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-green/10 focus:border-brand-green appearance-none bg-white font-medium text-slate-700" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value as Category, subCategories: []})}>
                       <option value="">{t('form_cat_placeholder')}</option>
-                      {categories.map(cat => (<option key={cat.id} value={cat.id}>{cat.name}</option>))}
+                      {CATEGORIES.map(cat => <option key={cat} value={cat}>{getTranslatedCategory(cat)}</option>)}
                     </select>
                     <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-900">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 9l-7 7-7-7"></path></svg>
@@ -672,9 +609,9 @@ const getSubCategoryImage = (category: Category, subCategory: string): string =>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">{t('field_primary_cat')} *</label>
                 <div className="relative">
-                   <select required className="w-full px-4 py-4 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-blue/10 focus:border-brand-blue appearance-none bg-white font-black text-slate-700" value={providerData.category} onChange={(e) => setProviderData({...providerData, category: e.target.value, subCategories: []})}>
+                   <select required className="w-full px-4 py-4 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-blue/10 focus:border-brand-blue appearance-none bg-white font-black text-slate-700" value={providerData.category} onChange={(e) => setProviderData({...providerData, category: e.target.value as Category, subCategories: []})}>
                      <option value="">Select Your Primary Category</option>
-                     {categories.map(cat => (<option key={cat.id} value={cat.id}>{cat.name}</option>))}
+                     {CATEGORIES.map(cat => <option key={cat} value={cat}>{getTranslatedCategory(cat)}</option>)}
                    </select>
                    <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-900">
                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 9l-7 7-7-7"></path></svg>
@@ -718,15 +655,15 @@ const getSubCategoryImage = (category: Category, subCategory: string): string =>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t('field_aadhar_front')} *</label>
-                  <input ref={aadharFrontRef} required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
+                  <input required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t('field_aadhar_back')} *</label>
-                  <input ref={aadharBackRef} required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
+                  <input required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t('field_selfie')} *</label>
-                  <input ref={selfieRef} required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
+                  <input required type="file" className="w-full text-[10px] text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer" />
                 </div>
               </div>
               

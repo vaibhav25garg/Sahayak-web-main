@@ -46,11 +46,11 @@ urlpatterns = [
     path('categories/', include('apps.categories.urls')),
     
     # Public URLs (No authentication required)
-    path('public/', include('apps.public.urls')),
+    path('', include('apps.public.urls')),
     
     # React Frontend - Catch-all route (MUST BE LAST)
     # This allows React Router to handle client-side routing
-    re_path(r'^.*$', frontend),
+    # re_path(r'^.*$', frontend),
 ]
 
 # Serve media files in development

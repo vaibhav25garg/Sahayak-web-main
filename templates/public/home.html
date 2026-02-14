@@ -1,398 +1,159 @@
 {% extends 'base.html' %}
 {% block title %}SahayakCircle | Trusted Local Services{% endblock %}
-
+{% load static %}
 {% block content %}
 
-<style>
-  /* ---------- HERO ---------- */
-  .hero {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 40px;
-    padding: 60px 0;
-  }
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Any Service.<br>
+          Anytime. Anywhere.
+        </h1>
+        <p class="hero-description">
+          Local verified helpers for cleaning, plumbing, electrical, appliance repair & labour
+        </p>
+        <ul class="hero-features">
+          <li>✔ Quick Booking</li>
+          <li>✔ Pay After Work</li>
+          <li>✔ Transparent Pricing</li>
+          <li>✔ Customer support available</li>
+        </ul>
+      </div>
 
-  .hero-left {
-    flex: 1;
-    min-width: 300px;
-  }
+      <div class="hero-visual">
+        <div class="phone-mockup">
+          <div class="phone-screen">
+            <video autoplay muted loop playsinline poster="{% static 'images/video-poster.jpg' %}">
+              <source src="{% static 'images/WhatsApp Video 2026-01-22 at 11.45.33 PM.mp4' %}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  .hero-left h1 {
-    font-size: 38px;
-    line-height: 1.3;
-    margin-bottom: 15px;
-  }
+  <!-- SERVICES -->
+  <section id="services" class="section-padding">
+    <div class="container">
+      <h2 class="en-text" style="font-size:3rem; font-weight:900; margin-bottom:1rem;">Featured Services</h2>
+      <h2 class="hi-text" style="display:none; font-size:3rem; font-weight:900; margin-bottom:1rem;">विशेष सेवाएं</h2>
+      <p class="en-text" style="color:var(--slate-500); font-size:1.25rem; margin-bottom:3rem;">
+        Expert professionals for every household need.
+      </p>
+      <p class="hi-text" style="display:none; color:var(--slate-500); font-size:1.25rem; margin-bottom:3rem;">
+        हर घरेलू जरूरत के लिए विशेषज्ञ पेशेवर।
+      </p>
 
-  .hero-left h1 span {
-    color: #007bff;
-  }
+      <div id="services-list" class="service-grid snap-x scrollbar-hide"></div>
 
-  .hero-left p {
-    font-size: 16px;
-    color: #555;
-    margin-bottom: 25px;
-  }
+      <!-- Detail Overlay -->
+      <div id="service-detail" style="display:none; background:white; padding:2.5rem; border-radius:2rem; margin-top:2rem; box-shadow:0 20px 60px -20px rgba(0,0,0,0.2);">
+        <button id="close-detail" style="position:absolute; top:1.5rem; right:1.5rem; background:none; border:none; font-size:2rem; color:var(--slate-400); cursor:pointer;">×</button>
+        
+        <div style="display:flex; flex-direction:column; gap:2rem;">
+          <img id="detail-img" style="width:100%; height:320px; object-fit:cover; border-radius:1.25rem;" alt="">
+          <h2 id="detail-title" style="font-size:2.6rem; font-weight:900;"></h2>
+          <p id="detail-desc" style="color:var(--slate-600); font-size:1.15rem; line-height:1.7;"></p>
 
-  .hero-actions {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
+          <h3 style="font-size:1.5rem; font-weight:800; margin-top:1rem;">Subcategories</h3>
+          <div id="subcategory-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:1rem;"></div>
 
-  .hero-right {
-    flex: 1;
-    min-width: 300px;
-  }
+          <div style="display:flex; gap:1rem; margin-top:2rem;">
+            <button id="initiate-deployment" class="btn btn-dark flex-1">
+              <span class="en-text">Initiate Deployment →</span>
+              <span class="hi-text" style="display:none;">डिप्लॉयमेंट शुरू करें →</span>
+            </button>
+            <button id="back-to-list" class="btn" style="background:var(--slate-200); color:var(--slate-900);">
+              <span class="en-text">Back to List</span>
+              <span class="hi-text" style="display:none;">सूची में वापस</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  .video-wrapper {
-    position: relative;
-    width: 100%;
-    height: 0;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-  }
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <div class="how-header" style="text-align:center; max-width:720px; margin:0 auto 3rem;">
+        <h2 class="en-text" style="font-size:2.5rem; font-weight:900;">How It Works</h2>
+        <h2 class="hi-text" style="display:none; font-size:2.5rem; font-weight:900;">यह कैसे काम करता है</h2>
+        <p class="en-text" style="font-size:1.3rem; opacity:0.9;">Get your tasks done in just three simple steps.</p>
+        <p class="hi-text" style="display:none; font-size:1.3rem; opacity:0.9;">बस तीन सरल चरणों में अपना काम पूरा करें।</p>
+      </div>
 
-  .video-wrapper iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-icon">🔍</div>
+          <h3 class="en-text">Search for a Service</h3>
+          <h3 class="hi-text" style="display:none;">सेवा खोजें</h3>
+          <p class="en-text">Find the right professional from our wide range.</p>
+          <p class="hi-text" style="display:none;">हमारी विस्तृत रेंज से सही पेशेवर खोजें।</p>
+        </div>
+        <div class="how-card">
+          <div class="how-icon">📅</div>
+          <h3 class="en-text">Book with Ease</h3>
+          <h3 class="hi-text" style="display:none;">आसानी से बुक करें</h3>
+          <p class="en-text">Select time that works for you.</p>
+          <p class="hi-text" style="display:none;">आपके लिए उपयुक्त समय चुनें।</p>
+        </div>
+        <div class="how-card">
+          <div class="how-icon">✅</div>
+          <h3 class="en-text">Get It Done</h3>
+          <h3 class="hi-text" style="display:none;">इसे पूरा करें</h3>
+          <p class="en-text">Professional completes the job to satisfaction.</p>
+          <p class="hi-text" style="display:none;">पेशेवर काम संतुष्टि के साथ पूरा करता है।</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  /* ---------- SECTIONS ---------- */
-  .section {
-    margin: 60px 0;
-  }
+  <!-- FAQ -->
+  <section id="faq" class="section-padding">
+    <div class="container text-center">
+      <h2 class="en-text" style="font-size:3rem; font-weight:900; margin-bottom:3rem;">Frequently Asked Questions</h2>
+      <h2 class="hi-text" style="display:none; font-size:3rem; font-weight:900; margin-bottom:3rem;">अक्सर पूछे जाने वाले प्रश्न</h2>
+      <div style="max-width:48rem; margin:0 auto;">
+        <!-- FAQ items here (you can add more) -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span class="en-text">Are your workers verified?</span>
+            <span class="hi-text" style="display:none;">क्या आपके कार्यकर्ता सत्यापित हैं?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer en-text">
+            Yes, every professional undergoes a multi-stage background check including Aadhaar verification and skill assessment.
+          </div>
+          <div class="faq-answer hi-text" style="display:none;">
+            हाँ, हर पेशेवर बहु-चरणीय पृष्ठभूमि जांच से गुजरता है जिसमें आधार सत्यापन और कौशल मूल्यांकन शामिल है।
+          </div>
+        </div>
+        <!-- Add more FAQs as needed -->
+      </div>
+    </div>
+  </section>
 
-  .section-title {
-    font-size: 26px;
-    margin-bottom: 25px;
-    text-align: center;
-  }
+  <!-- Worker Registration -->
+  <section id="worker-registration" class="section-padding" style="background:var(--slate-50);">
+    <div class="container text-center">
+      <h2 class="en-text" style="font-size:3rem; font-weight:900; margin-bottom:1.5rem;">Join as a Worker</h2>
+      <h2 class="hi-text" style="display:none; font-size:3rem; font-weight:900; margin-bottom:1.5rem;">कार्यकर्ता के रूप में शामिल हों</h2>
+      <p class="en-text" style="font-size:1.3rem; color:var(--slate-600); max-width:48rem; margin:0 auto 3rem;">
+        Provide your details to start working with SahayakCircle.
+      </p>
+      <p class="hi-text" style="display:none; font-size:1.3rem; color:var(--slate-600); max-width:48rem; margin:0 auto 3rem;">
+        सहायक सर्कल के साथ काम शुरू करने के लिए अपनी विवरण प्रदान करें।
+      </p>
 
-  .bg-light {
-    background: #f8f9fa;
-    padding: 50px 20px;
-    border-radius: 12px;
-  }
-
-  /* ---------- CATEGORY ---------- */
-  .category-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-  }
-
-  .category-card {
-    padding: 12px 18px;
-    background: #eef3ff;
-    border-radius: 30px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .category-card:hover {
-    background: #007bff;
-    color: #fff;
-  }
-
-  /* ---------- SERVICES ---------- */
-  .service-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-  }
-
-  .service-card {
-    background: #fff;
-    border-radius: 10px;
-    padding: 20px;
-    border: 1px solid #e1e1e1;
-    transition: transform 0.2s ease;
-    height: 100%;
-  }
-
-  .service-card:hover {
-    transform: translateY(-4px);
-  }
-
-  .service-card h4 {
-    margin-bottom: 8px;
-  }
-
-  .service-card p {
-    font-size: 14px;
-    color: #666;
-  }
-
-  /* ---------- FEATURES ---------- */
-  .feature-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    text-align: center;
-  }
-
-  .feature-card {
-    background: #fff;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
-  }
-
-  .feature-card p {
-    font-size: 14px;
-    color: #555;
-    margin-top: 8px;
-  }
-
-  /* ---------- CTA ---------- */
-  .cta {
-    background: linear-gradient(135deg, #007bff, #0056d2);
-    color: #fff;
-    padding: 50px 20px;
-    border-radius: 15px;
-    text-align: center;
-  }
-
-  .cta h2 {
-    margin-bottom: 10px;
-    font-size: 28px;
-  }
-
-  .cta p {
-    margin-bottom: 20px;
-    opacity: 0.9;
-    font-size: 16px;
-  }
-
-  /* ---------- BUTTONS ---------- */
-  .btn-lg {
-    padding: 14px 22px;
-    font-size: 16px;
-  }
-
-  .btn-outline {
-    background: transparent;
-    border: 2px solid  #007bff;
-    color: #007bff;
-  }
-
-  .btn-outline:hover {
-    background: #fff;
-    color: #007bff;
-  }
-
-  /* ---------- RESPONSIVE IMPROVEMENTS ---------- */
-  @media (max-width: 992px) {
-    .hero {
-      gap: 30px;
-      padding: 50px 0;
-    }
-
-    .hero-left h1 {
-      font-size: 34px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .hero {
-      flex-direction: column;
-      text-align: center;
-      padding: 40px 0;
-    }
-
-    .hero-actions {
-      justify-content: center;
-    }
-
-    .hero-left h1 {
-      font-size: 30px;
-    }
-
-    .hero-left p {
-      font-size: 15px;
-    }
-
-    .section {
-      margin: 50px 0;
-    }
-
-    .section-title {
-      font-size: 24px;
-    }
-
-    .bg-light {
-      padding: 40px 15px;
-    }
-
-    .cta {
-      padding: 40px 15px;
-    }
-
-    .cta h2 {
-      font-size: 26px;
-    }
-  }
-
-  @media (max-width: 576px) {
-    .hero {
-      padding: 30px 0;
-    }
-
-    .hero-left h1 {
-      font-size: 26px;
-    }
-
-    .hero-left p {
-      font-size: 14px;
-    }
-
-    .btn-lg {
-      padding: 12px 18px;
-      font-size: 15px;
-      display: block;
-      width: 100%;
-      text-align: center;
-    }
-
-    .hero-actions {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .hero-actions > a {
-      width: 80%;
-      max-width: 300px;
-    }
-
-    .section {
-      margin: 40px 0;
-    }
-
-    .section-title {
-      font-size: 22px;
-    }
-
-    .bg-light,
-    .cta {
-      padding: 30px 10px;
-    }
-
-    .category-grid {
-      gap: 10px;
-    }
-
-    .category-card {
-      padding: 10px 16px;
-      font-size: 13px;
-    }
-  }
-
-  @media (max-width: 400px) {
-    .hero-left h1 {
-      font-size: 24px;
-    }
-  }
-</style>
-
-<!-- HERO SECTION -->
-<section class="hero">
-  <div class="hero-left">
-    <h1>
-      Book trusted local services<br>
-      <span>in just 2 minutes</span>
-    </h1>
-    <p>
-      Verified workers • Fast service • Transparent pricing
-    </p>
-
-    <div class="hero-actions">
-      <a href="{% url 'public:requirement_form' %}" class="btn btn-success btn-lg">
-        Request a Service
-      </a>
-      <a href="{% url 'public:worker_registration' %}" class="btn btn-outline btn-lg">
-        Register as Worker
+      <a href="{% url 'public:worker_registration' %}" class="btn btn-primary" style="padding:1.25rem 3rem; font-size:1.1rem;">
+        <span class="en-text">Join as a Worker →</span>
+        <span class="hi-text" style="display:none;">कार्यकर्ता के रूप में शामिल हों →</span>
       </a>
     </div>
-  </div>
-
-  <div class="hero-right">
-    <div class="video-wrapper">
-    <iframe 
-      src="https://www.youtube.com/embed/J8oIx4H27es?rel=0&modestbranding=1&showinfo=0&controls=1" 
-      title="How SahayakCircle Works – Home Services Made Easy" 
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-      allowfullscreen 
-      loading="lazy">
-    </iframe>
-  </div>
-</div>
-</section>
-
-<!-- Rest of your sections remain unchanged -->
-<!-- CATEGORIES -->
-<section class="section">
-  <h2 class="section-title">Popular Categories</h2>
-
-  <div class="category-grid">
-    {% for cat in categories %}
-    <div class="category-card">
-      {{ cat.name }}
-    </div>
-    {% endfor %}
-  </div>
-</section>
-
-<!-- SERVICES -->
-<section class="section bg-light">
-  <h2 class="section-title">Trending Services</h2>
-
-  <div class="service-grid">
-    {% for service in services %}
-    <div class="service-card">
-      <h4>{{ service.name }}</h4>
-      <p>{{ service.desc }}</p>
-    </div>
-    {% endfor %}
-  </div>
-</section>
-
-<!-- WHY US -->
-<section class="section">
-  <h2 class="section-title">Why SahayakCircle?</h2>
-
-  <div class="feature-grid">
-    <div class="feature-card">
-      ✅ Verified Workers
-      <p>Background checked professionals</p>
-    </div>
-    <div class="feature-card">
-      ⚡ Fast Allocation
-      <p>Nearest worker assigned quickly</p>
-    </div>
-    <div class="feature-card">
-      💬 Transparent Process
-      <p>Clear communication & updates</p>
-    </div>
-  </div>
-</section>
-
-<!-- FINAL CTA -->
-<section class="cta">
-  <h2>Need help today?</h2>
-  <p>Post your requirement and get help instantly.</p>
-  <a href="{% url 'public:requirement_form' %}" class="btn btn-success btn-lg">
-    Get Started
-  </a>
-</section>
+  </section>
 
 {% endblock %}

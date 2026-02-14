@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SahayakCircle - Skilled Help, Just a Tap Away</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-blue: #1d4ed8;
+      --brand-green: #10b981;
+      --brand-sky: #3b82f6;
+      --brand-light: #eff6ff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: white;
+      color: var(--slate-900);
+      line-height: 0.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    @media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+    @media (min-width: 1024px) { .container { padding: 0 2rem; } }
+
+    .section-padding {
+      padding: 3rem 0;
+    }
+
+    .heading-xl {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    @media (min-width: 768px) { .heading-xl { font-size: 3.75rem; } }
+    @media (min-width: 1024px) { .heading-xl { font-size: 4.5rem; } }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.75rem;
+      border-radius: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--brand-green);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #059669; }
+
+    .btn-dark {
+      background: var(--slate-900);
+      color: white;
+    }
+
+    .btn-dark:hover { background: #111827; }
+
+    .card {
+      background: white;
+      border-radius: 1rem;
+      border: 1px solid var(--slate-100);
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .snap-x {
+      scroll-snap-type: x mandatory;
+    }
+
+    .snap-center {
+      scroll-snap-align: center;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* =======================
+       GLOBAL RESET
+    ======================== */
+    {% comment %} * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    } {% endcomment %}
+    
+    
+    .hero {
+      background-color: #e6f1f3;
+      color: #000;
+    }
+
+    /* =======================
+       HERO SECTION
+    ======================== */
+    .hero-section {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-container {
+      width: 1200px;
+      max-width: 1400px;
+      margin: 0 120px auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =======================
+       LEFT CONTENT
+    ======================== */
+    .hero-content {
+      width: 50%;
+    }
+
+    .hero-title {
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #0a5c5a;
+      margin-bottom: 22px;
+    }
+
+    .hero-description {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #2b2b2b;
+      max-width: 480px;
+      margin-bottom: 28px;
+    }
+
+    .hero-features {
+      list-style: none;
+    }
+
+    .hero-features li {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* =======================
+       RIGHT PHONE MOCKUP
+    ======================== */
+    .hero-visual {
+      width: 40%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-mockup {
+      width: 240px;
+      height: 480px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      background-color: #000;
+      border-radius: 32px;
+      padding: 8px;
+      position: relative;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .phone-mockup::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 6px;
+      background-color: #333;
+      border-radius: 10px;
+      z-index: 2;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background-color: #fff;
+    }
+
+    .phone-screen video,
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* HOW IT WORKS */
+    .how-it-works {
+      background: var(--brand-blue);
+      color: #fff;
+      padding: 1rem 0;
+    }
+
+    .how-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 2rem;
+    }
+
+    .how-header h2 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+
+    .how-header p {
+      font-size: 1.3rem;
+      opacity: 0.9;
+    }
+
+    /* Grid */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3rem;
+      text-align: center;
+    }
+
+    /* Card */
+    .how-card {
+      padding: 2rem 1.5rem;
+    }
+
+    .how-icon {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 1.5rem;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+
+    .how-card h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .how-card p {
+      font-size: 1rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .how-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+
+
+    /* Services */
+    .service-grid {
+      display: flex;
+      gap: 2rem;
+      overflow-x: auto;
+      padding-bottom: 3rem;
+      scroll-behavior: smooth;
+    }
+
+    .service-card {
+      flex: 0 0 320px;
+      background: white;
+      border-radius: 2.5rem;
+      border: 1px solid var(--slate-100);
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 60px -15px rgba(0,0,0,0.15);
+    }
+
+    .service-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .service-card:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Detail overlay */
+    .detail-overlay {
+      position: absolute;
+      inset: 0;
+      background: white;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .detail-overlay { flex-direction: row; }
+    }
+
+    /* FAQ */
+    .faq-item {
+      border: 1px solid var(--slate-200);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+      background: white;
+      border: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-answer {
+      padding: 0 1.5rem 1.5rem;
+      color: var(--slate-600);
+      display: none;
+    }
+
+    .faq-item.active .faq-answer { display: block; }
+
+    /* Form styling */
+    .form-input {
+      width: 100%;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+
+    .subcategory-btn {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 0.75rem;
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .subcategory-btn.active {
+      background: var(--brand-green);
+      color: white;
+      border-color: var(--brand-green);
+    }
+
+    /* Floating Buttons Wrapper */
+    .floating-buttons {
+    position: fixed;
+    bottom: 24px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 9999;
+    }
+
+    /* Common Button Style */
+    .floating-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 26px;
+    text-decoration: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    transition: all 0.25s ease;
+    }
+
+    /* Hover Animation */
+    .floating-btn:hover {
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* WhatsApp */
+    .floating-btn.whatsapp {
+    background: linear-gradient(135deg, #25d366, #1ebe5d);
+    }
+
+    /* Call */
+    .floating-btn.call {
+    background: linear-gradient(135deg, #1b75bb, #155a91);
+    }
+
+    /* Mobile Friendly */
+    @media (max-width: 480px) {
+    .floating-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+    }
+    }
+
+    .main-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #ffffff;
+    border-bottom: 1px solid #eaeaea;
+    }
+
+    .nav-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    }
+
+    /* Logo */
+    .logo img {
+    height: 36px;
+    }
+
+    /* Menu */
+    .nav-menu {
+    display: flex;
+    gap: 32px;
+    }
+
+    .nav-link {
+    text-decoration: none;
+    color: #475569;
+    font-weight: 600;
+    font-size: 15px;
+    position: relative;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+    color: #1b75bb;
+    }
+
+    .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 0;
+    height: 2px;
+    background: #1b75bb;
+    transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+    width: 100%;
+    }
+
+    /* Language Switch */
+    .lang-switch {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 999px;
+    }
+
+    .lang-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    color: #64748b;
+    }
+
+    .lang-btn.active {
+    background: #ffffff;
+    color: #1b75bb;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+
+    /* Footer */
+    footer {
+      background: var(--slate-900);
+      color: white;
+      padding: 3rem 0;
+      text-align: center;
+    }
+
+    footer a { color: var(--brand-sky); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .heading-xl { font-size: 2.25rem; }
+      .service-grid { flex-direction: column; }
+      .service-card { flex: 0 0 auto; width: 100%; }
+      .floating-buttons { left: auto; right: 1rem; }
+    }
+  </style>
+</head>
+<body data-lang="en">
+
+  <!-- Floating Side Buttons -->
+  <!-- Floating Action Buttons -->
+    <div class="floating-buttons">
+    <a href="https://wa.me/919876543210" target="_blank" class="floating-btn whatsapp" aria-label="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <a href="tel:+919876543210" class="floating-btn call" aria-label="Call">
+        <i class="fas fa-phone"></i>
+    </a>
+    </div>
+
+    <!-- Font Awesome CDN -->
+    <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+
+  <header class="main-header">
+    <div class="nav-container">
+
+        <!-- Logo -->
+        <div class="logo">
+         <a href="#hero"><img src="logo-removebg-preview.png" alt="Sahayak Circle"></a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-menu">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="#how-it-works" class="nav-link">How Sahayak Works</a>
+        <a href="#services" class="nav-link">Featured Services</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        </nav>
+
+        <!-- Language Switch -->
+        <div class="lang-switch">
+        <button class="lang-btn active" onclick="switchLang('en')">EN</button>
+        <button class="lang-btn" onclick="switchLang('hi')">HI</button>
+        </div>
+
+    </div>
+    </header>
+
+
+  <!-- ================== HERO ================== -->
+  <!-- =======================
+       HERO SECTION START
+  ======================== -->
+  <section class="hero" id="hero">
+    <div class="hero-container">
+
+      <!-- LEFT TEXT CONTENT -->
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Any Service.<br>
+          Anytime. Anywhere.
+        </h1>
+
+        <p class="hero-description">
+          Local verified helpers for cleaning, plumbing,
+          electrical, appliance repair & labour
+        </p>
+
+        <ul class="hero-features">
+          <li>✔ Quick Booking</li>
+          <li>✔ Pay After Work</li>
+          <li>✔ Transparent Pricing</li>
+          <li>✔ Customer support available</li>
+        </ul>
+      </div>
+
+      <!-- RIGHT PHONE PREVIEW -->
+      <div class="hero-visual">
+        <div class="phone-mockup">
+          <div class="phone-screen">
+
+            <!-- USE ONE -->
+
+            <!-- GIF -->
+            <!-- <img src="hero-preview.gif" alt="Sahayak Circle App"> -->
+
+            <!-- VIDEO (BEST PRACTICE) -->
+            <!-- Background Video -->
+            <video class="hero-video-bg" autoplay muted loop playsinline>
+                <source src="WhatsApp Video 2026-01-22 at 11.45.33 PM.mp4" type="video/mp4">
+            </video>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+
+  <!-- ================== SERVICES ================== -->
+  <section id="services" class="section-padding">
+    <div class="container">
+      <h2 class="en-text">Featured Services</h2>
+      <h2 class="hi-text" style="display:none;">विशेष सेवाएं</h2>
+      <p class="en-text" style="color:var(--slate-500); font-size:1.25rem; margin-bottom:3rem;">Expert professionals for every household need.</p>
+      <p class="hi-text" style="display:none; color:var(--slate-500); font-size:1.25rem; margin-bottom:3rem;">हर घरेलू जरूरत के लिए विशेषज्ञ पेशेवर।</p>
+
+      <div id="services-list" class="service-grid snap-x scrollbar-hide">
+        <!-- Cards populated by JS -->
+      </div>
+
+      <!-- Detail View Overlay -->
+      <div id="service-detail" style="display:none; position:relative; background:white; padding:2rem; border-radius:2rem; margin-top:2rem;">
+        <button id="close-detail" style="position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.8rem; color:var(--slate-400); cursor:pointer;">×</button>
+        <div style="display:flex; flex-direction:column; gap:2rem;">
+          <div style="position:relative; height:300px;">
+            <img id="detail-img" style="width:100%; height:100%; object-fit:cover; border-radius:1rem;" alt="">
+          </div>
+          <h2 id="detail-title" style="font-size:2.5rem; font-weight:900;"></h2>
+          <p id="detail-desc" style="color:var(--slate-600); font-size:1.1rem; line-height:1.7;"></p>
+          <h3 style="font-size:1.4rem; font-weight:800; margin-top:2rem;">Subcategories</h3>
+          <div id="subcategory-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:1rem;"></div>
+          <div style="display:flex; gap:1rem; margin-top:2rem;">
+            <button id="initiate-deployment" class="btn btn-dark flex-1">
+               <a href="{% url 'public:requirement_form' %}" class="btn btn-success btn-lg">
+                <span class="en-text">Initiate Deployment</span>
+                <span class="hi-text" style="display:none;">डिप्लॉयमेंट शुरू करें</span>
+              </a>
+            </button>
+            <button id="back-to-list" class="btn" style="background:var(--slate-200); color:var(--slate-900);">
+              <span class="en-text">Back to List</span>
+              <span class="hi-text" style="display:none;">सूची में वापस</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <div class="how-header">
+        <h2 class="en-text">How It Works</h2>
+        <h2 class="hi-text" style="display:none;">यह कैसे काम करता है</h2>
+
+        <p class="en-text">Get your tasks done in just three simple steps.</p>
+        <p class="hi-text" style="display:none;">बस तीन सरल चरणों में अपना काम पूरा करें।</p>
+      </div>
+
+      <div class="how-grid">
+        <!-- Step 1 -->
+        <div class="how-card">
+          <div class="how-icon">🔍</div>
+          <h3 class="en-text">Search for a Service</h3>
+          <h3 class="hi-text" style="display:none;">सेवा खोजें</h3>
+          <p class="en-text">Find the right professional from our wide range.</p>
+          <p class="hi-text" style="display:none;">हमारी विस्तृत रेंज से सही पेशेवर खोजें।</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="how-card">
+          <div class="how-icon">📅</div>
+          <h3 class="en-text">Book with Ease</h3>
+          <h3 class="hi-text" style="display:none;">आसानी से बुक करें</h3>
+          <p class="en-text">Select time that works for you.</p>
+          <p class="hi-text" style="display:none;">आपके लिए उपयुक्त समय चुनें।</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="how-card">
+          <div class="how-icon">✅</div>
+          <h3 class="en-text">Get It Done</h3>
+          <h3 class="hi-text" style="display:none;">इसे पूरा करें</h3>
+          <p class="en-text">Professional completes the job to satisfaction.</p>
+          <p class="hi-text" style="display:none;">पेशेवर काम संतुष्टि के साथ पूरा करता है।</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================== FAQ ================== -->
+  <section id="faq" class="section-padding">
+    <div class="container text-center">
+      <h2 class="en-text" style="font-size:3rem; font-weight:900; margin-bottom:3rem;">Frequently Asked Questions</h2>
+      <h2 class="hi-text" style="display:none; font-size:3rem; font-weight:900; margin-bottom:3rem;">अक्सर पूछे जाने वाले प्रश्न</h2>
+      <div style="max-width:48rem; margin:0 auto;">
+        <div class="faq-item">
+          <button class="faq-question">
+            <span class="en-text">Are your workers verified?</span>
+            <span class="hi-text" style="display:none;">क्या आपके कार्यकर्ता सत्यापित हैं?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer en-text">
+            Yes, every professional undergoes a multi-stage background check including Aadhaar verification and skill assessment.
+          </div>
+          <div class="faq-answer hi-text" style="display:none;">
+            हाँ, हर पेशेवर बहु-चरणीय पृष्ठभूमि जांच से गुजरता है जिसमें आधार सत्यापन और कौशल मूल्यांकन शामिल है।
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span class="en-text">How soon can I get a worker?</span>
+            <span class="hi-text" style="display:none;">मुझे कितनी जल्दी कार्यकर्ता मिल सकता है?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer en-text">
+            Most services can be scheduled within 2-4 hours, depending on availability in your area.
+          </div>
+          <div class="faq-answer hi-text" style="display:none;">
+            अधिकांश सेवाएं आपके क्षेत्र में उपलब्धता के आधार पर 2-4 घंटों के भीतर निर्धारित की जा सकती हैं।
+          </div>
+        </div>
+        <!-- Add more FAQs as needed -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Language Selection Popup (new: center screen overlay on first load) -->
+  <div id="lang-popup-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:10000; display:flex; align-items:center; justify-content:center;">
+    <div class="card" style="max-width:28rem; width:90%; padding:3rem; text-align:center; border-radius:2rem;">
+      <h2 style="font-size:2.5rem; font-weight:900; margin-bottom:1rem; color:var(--slate-900);">Select Language</h2>
+      <h2 class="hi-text" style="display:none; font-size:2.5rem; font-weight:900; margin-bottom:1rem;">भाषा चुनें</h2>
+      <p style="color:var(--slate-600); font-size:1.2rem; margin-bottom:2.5rem; line-height:1.5;">
+        <span class="en-text">Choose your preferred language for the site.</span>
+        <span class="hi-text" style="display:none;">साइट के लिए अपनी पसंदीदा भाषा चुनें।</span>
+      </p>
+      <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
+        <button id="popup-en" class="btn btn-primary" style="min-width:120px; padding:1rem 2rem;">
+          English
+        </button>
+        <button id="popup-hi" class="btn" style="background:var(--brand-blue); color:white; min-width:120px; padding:1rem 2rem;">
+          हिंदी
+        </button>
+      </div>
+      <button id="close-lang-popup" style="margin-top:1.5rem; background:none; border:none; color:var(--slate-400); font-size:1.5rem; cursor:pointer;">×</button>
+    </div>
+  </div>
+
+  <!-- ================== WORKER REGISTRATION ================== -->
+  <section id="worker-registration" class="section-padding" style="background:var(--slate-50);">
+    <div class="container text-center">
+        <h2 class="en-text" style="font-size:3rem; font-weight:900; margin-bottom:1.5rem;">Join as a Worker</h2>
+        <h2 class="hi-text" style="display:none; font-size:3rem; font-weight:900; margin-bottom:1.5rem;">कार्यकर्ता के रूप में शामिल हों</h2>
+      <p class="en-text" style="font-size:1.3rem; color:var(--slate-600); max-width:48rem; margin:0 auto 3rem;">
+        Provide your details to start working with SahayakCircle.
+      </p>
+      <p class="hi-text" style="display:none; font-size:1.3rem; color:var(--slate-600); max-width:48rem; margin:0 auto 3rem;">
+        सहायक सर्कल के साथ काम शुरू करने के लिए अपनी विवरण प्रदान करें।
+      </p>
+      <div id="worker-cta" class="card" style="max-width:36rem; margin:0 auto; padding:2rem;">
+        <h3 class="en-text" style="font-size:1.8rem; font-weight:900; margin-bottom:1rem;">Ready to Start Your Journey?</h3>
+        <h3 class="hi-text" style="display:none; font-size:1.8rem; font-weight:900; margin-bottom:1rem;">अपनी यात्रा शुरू करने के लिए तैयार?</h3>
+        <p class="en-text" style="margin-bottom:2rem;">Join thousands of skilled professionals earning with SahayakCircle.</p>
+        <p class="hi-text" style="display:none; margin-bottom:2rem;">सहायक सर्कल के साथ कमाई करने वाले हजारों कुशल पेशेवरों से जुड़ें।</p>
+        <button id="open-worker-form-btn" class="btn btn-primary" style="width:100%;">
+            <a href="{% url 'public:worker_registration' %}" class="btn btn-outline btn-lg">
+                <span class="en-text">Join as a Worker</span>
+                <span class="hi-text" style="display:none;">कार्यकर्ता के रूप में शामिल हों</span>
+            </a>
+        </button>
+      </div>
+
+      <!-- Worker Form (hidden) -->
+      <div id="worker-form" class="card" style="display:none; max-width:36rem; margin:2rem auto 0; padding:2rem;">
+        <h3 class="en-text" style="font-size:2rem; font-weight:900; margin-bottom:2rem;">Worker Registration</h3>
+        <h3 class="hi-text" style="display:none; font-size:2rem; font-weight:900; margin-bottom:2rem;">कार्यकर्ता पंजीकरण</h3>
+        <form id="worker-reg-form" style="display:grid; gap:0.8rem;">
+          <input type="text" class="form-input" placeholder="Full Name" required>
+          <input type="tel" class="form-input" placeholder="Phone Number" required>
+          <input type="tel" class="form-input" placeholder="WhatsApp Number">
+          <input type="number" class="form-input" placeholder="Age" required>
+          <input type="date" class="form-input" required>
+          <input type="text" class="form-input" placeholder="Aadhaar Number" required>
+          <input type="text" class="form-input" placeholder="Pincode" required>
+          <textarea class="form-input" placeholder="Full Address" required></textarea>
+          <select class="form-input" required>
+            <option value="">Primary Category</option>
+            <option>Cleaning</option>
+            <option>Plumbing</option>
+            <!-- Add more -->
+          </select>
+          <div id="subcats-worker" style="display:grid; gap:0.5rem;"></div>
+          <input type="file" class="form-input" accept="image/*" multiple>
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            <span class="en-text">Register Now</span>
+            <span class="hi-text" style="display:none;">अभी पंजीकरण करें</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================== FOOTER ================== -->
+  <footer>
+    <div class="container">
+      <p class="en-text">© 2026 SahayakCircle India Private Limited. All rights reserved.</p>
+      <p class="hi-text" style="display:none;">© 2026 सहायक सर्कल इंडिया प्राइवेट लिमिटेड। सभी अधिकार सुरक्षित।</p>
+      <div style="display:flex; justify-content:center; gap:2rem; margin:1rem 0;">
+        <a href="#" class="en-text">Privacy Policy</a>
+        <a href="#" class="hi-text" style="display:none;">गोपनीयता नीति</a>
+        <a href="#" class="en-text">Terms of Service</a>
+        <a href="#" class="hi-text" style="display:none;">सेवा की शर्तें</a>
+        <a href="#" class="en-text">Contact Us</a>
+        <a href="#" class="hi-text" style="display:none;">हमसे संपर्क करें</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Request Service Form Modal -->
+  <div id="request-form-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:50; display:flex; align-items:center; justify-content:center;">
+    <div class="card" style="max-width:30rem; width:90%; padding:1rem;">
+      <button id="close-request-modal" style="float:right; background:none; border:none; font-size:1.8rem; color:var(--slate-400);">×</button>
+      <h3 class="en-text" style="font-size:2rem; font-weight:900; margin-bottom:2rem;">Request a Service</h3>
+      <h3 class="hi-text" style="display:none; font-size:2rem; font-weight:900; margin-bottom:2rem;">सेवा अनुरोध</h3>
+      <form id="service-request-form" style="display:grid; gap:0.8rem;">
+        <input type="text" class="form-input" placeholder="Full Name" required>
+        <input type="tel" class="form-input" placeholder="Phone" required>
+        <input type="text" class="form-input" placeholder="City" required>
+        <input type="text" class="form-input" placeholder="Pincode" required>
+        <input type="text" class="form-input" placeholder="Address" required>
+        <select class="form-input" required>
+          <option value="">Category</option>
+          <option>Cleaning</option>
+          <option>Plumbing</option>
+          <!-- Add more -->
+        </select>
+        <div id="subcats-request" style="display:grid; gap:0.5rem;"></div>
+        <input type="date" class="form-input" required>
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          <span class="en-text">Submit Request</span>
+          <span class="hi-text" style="display:none;">अनुरोध सबमिट करें</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // Language Switch (unchanged)
+  function switchLang(lang) {
+    document.body.dataset.lang = lang;
+    document.querySelectorAll('.en-text').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+    document.querySelectorAll('.hi-text').forEach(el => el.style.display = lang === 'hi' ? 'block' : 'none');
+    
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[onclick="switchLang('${lang}')"]`).classList.add('active');
+    localStorage.setItem('sahayakLang', lang);
+    console.log("Language switched to:", lang);
+  }
+
+  // Language Popup (FIXED: first visit only)
+  function initLanguagePopup() {
+    const langPopup = document.getElementById('lang-popup-modal');
+    const savedLang = localStorage.getItem('sahayakLang');
+    if (!savedLang) {
+      langPopup.style.display = 'flex';
+    } else {
+      switchLang(savedLang);
+    }
+  }
+
+  function setupPopupHandlers() {
+    document.getElementById('close-lang-popup').onclick = () => {
+      document.getElementById('lang-popup-modal').style.display = 'none';
+      switchLang('en');
+    };
+    document.getElementById('popup-en').onclick = () => { switchLang('en'); document.getElementById('lang-popup-modal').style.display = 'none'; };
+    document.getElementById('popup-hi').onclick = () => { switchLang('hi'); document.getElementById('lang-popup-modal').style.display = 'none'; };
+  }
+
+  // Services data
+  const services = [
+    { category: 'Cleaning Services', img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952', desc: 'Professional cleaning for spotless home.', subcats: ['Home Deep Cleaning', 'Bathroom & Toilet Cleaning', 'Kitchen Cleaning', 'Sofa & Carpet Cleaning', 'Office / Commercial Cleaning', 'Move-in / Move-out Cleaning', 'Water Tank Cleaning'] },
+    { category: 'Plumbing Services', img: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39', desc: 'Fix leaks, install fixtures.', subcats: ['Tap & Faucet Repair', 'Pipe Leakage Repair', 'Bathroom Fitting Installation', 'Water Tank Installation & Repair', 'Drain Blockage Cleaning', 'Geyser Installation & Repair', 'Toilet Repair / Replacement', 'Motor & Pump Repair'] },
+    { category: 'Electrical Services', img: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e', desc: 'Wiring, repairs, installations.', subcats: ['Fan Installation / Repair', 'Light & Switch Repair', 'Wiring & Rewiring', 'Inverter / UPS Installation', 'AC Power Point Installation', 'MCB / Fuse Repair', 'Home Electrical Inspection'] },
+    { category: 'Labour Services', img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd', desc: 'Helpers for various tasks.', subcats: ['Loading & Unloading Labour', 'Construction Labour', 'Helper / Mazdoor', 'Painting Helper', 'Moving & Shifting Labour', 'Warehouse Labour', 'Event Setup Labour'] },
+    { category: 'Appliance Repair', img: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789', desc: 'Repair AC, fridge, etc.', subcats: ['AC Repair & Servicing', 'Refrigerator Repair', 'Washing Machine Repair', 'Microwave Repair', 'RO / Water Purifier Repair', 'Geyser Repair', 'TV Repair'] }
+  ];
+
+  // FIXED: Service flow - Category click → Detail → Initiate Deployment → Request Form
+  function initServices() {
+    const servicesList = document.getElementById('services-list');
+    servicesList.innerHTML = ''; // Clear
+    services.forEach(svc => {
+      const card = document.createElement('div');
+      card.className = 'service-card snap-center';
+      card.innerHTML = `
+        <img src="${svc.img}" alt="${svc.category}">
+        <div style="padding:1.5rem;">
+          <h3 style="font-size:1.8rem; font-weight:900; margin-bottom:0.75rem;">${svc.category}</h3>
+          <p style="color:var(--slate-500); margin-bottom:1.25rem;">${svc.desc}</p>
+          <button class="btn" style="background:var(--brand-light); color:var(--brand-blue);">
+            <span class="en-text">Book Now →</span>
+            <span class="hi-text" style="display:none;">अभी बुक करें →</span>
+          </button>
+        </div>
+      `;
+      // **Category click opens DETAIL only** (not request form)
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return; // Don't trigger on "Book Now" button
+        showDetail(svc);
+      });
+      servicesList.appendChild(card);
+    });
+  }
+
+  function showDetail(service) {
+    // Show detail overlay
+    const detailEl = document.getElementById('service-detail');
+    detailEl.style.display = 'block';
+    document.getElementById('detail-img').src = service.img;
+    document.getElementById('detail-title').textContent = service.category;
+    document.getElementById('detail-desc').textContent = service.desc;
+    
+    // Subcategories
+    const subGrid = document.getElementById('subcategory-grid');
+    subGrid.innerHTML = '';
+    service.subcats.forEach(sub => {
+      const btn = document.createElement('button');
+      btn.className = 'subcategory-btn';
+      btn.textContent = sub;
+      btn.onclick = () => btn.classList.toggle('active');
+      subGrid.appendChild(btn);
+    });
+    
+    document.getElementById('services-list').style.display = 'none';
+  }
+
+  // **CRITICAL FIX: Request form opens ONLY from "Initiate Deployment"**
+  function initServiceDetail() {
+    // Close detail
+    document.getElementById('close-detail').onclick = () => {
+      document.getElementById('service-detail').style.display = 'none';
+      document.getElementById('services-list').style.display = 'flex';
+    };
+    document.getElementById('back-to-list').onclick = () => {
+      document.getElementById('service-detail').style.display = 'none';
+      document.getElementById('services-list').style.display = 'flex';
+    };
+    
+    // **Initiate Deployment → Transfer selected subcats → Open Request Form**
+    document.getElementById('initiate-deployment').onclick = () => {
+      // Close detail first
+      document.getElementById('service-detail').style.display = 'none';
+      document.getElementById('services-list').style.display = 'flex';
+      
+      // Transfer active subcategories to request form
+      const subRequest = document.getElementById('subcats-request');
+      subRequest.innerHTML = '';
+      let hasActive = false;
+      document.querySelectorAll('#subcategory-grid .subcategory-btn.active').forEach(btn => {
+        hasActive = true;
+        const input = document.createElement('input');
+        input.type = 'checkbox'; input.checked = true; input.style.display = 'none';
+        subRequest.appendChild(input);
+        const label = document.createElement('label');
+        label.textContent = btn.textContent; label.style.cursor = 'pointer';
+        subRequest.appendChild(label);
+      });
+      
+      // Open request form ONLY if subcats selected (optional validation)
+      document.getElementById('request-form-modal').style.display = 'flex';
+    };
+  }
+
+  // Request form handlers (closes properly)
+  function initRequestForm() {
+    document.getElementById('close-request-modal').onclick = () => {
+      document.getElementById('request-form-modal').style.display = 'none';
+    };
+    document.getElementById('service-request-form').addEventListener('submit', e => {
+      e.preventDefault();
+      alert('Service request submitted successfully!');
+      document.getElementById('request-form-modal').style.display = 'none';
+    });
+  }
+
+  // Worker form (unchanged)
+  function initWorkerForm() {
+    document.getElementById('open-worker-form-btn').onclick = () => {
+      document.getElementById('worker-cta').style.display = 'none';
+      document.getElementById('worker-form').style.display = 'block';
+    };
+    document.getElementById('worker-reg-form').addEventListener('submit', e => {
+      e.preventDefault();
+      alert('Worker registration submitted!');
+      document.getElementById('worker-form').style.display = 'none';
+      document.getElementById('worker-cta').style.display = 'block';
+    });
+  }
+
+  // FAQ & Nav
+  function initFAQNav() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.onclick = () => {
+        btn.parentElement.classList.toggle('active');
+        const icon = btn.querySelector('span:last-child');
+        icon.textContent = btn.parentElement.classList.contains('active') ? '-' : '+';
+      };
+    });
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function() {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  }
+
+  // **Master init - ALL features**
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // 🔒 FORCE CLOSE request form on refresh
+    document.getElementById('request-form-modal').style.display = 'none';
+
+    setupPopupHandlers();
+    initLanguagePopup();
+    initServices();
+    initServiceDetail();
+    initRequestForm();
+    initWorkerForm();
+    initFAQNav();
+  });
+</script>
+
+</body>
+</html>
+
+

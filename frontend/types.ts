@@ -1,31 +1,18 @@
+
+export type Category = 'Cleaning Services' | 'Plumbing Services' | 'Electrical Services' | 'Labour Services' | 'Appliance Repair Services';
 export type Language = 'en' | 'hi';
-
-/* ===== CATEGORY MODELS (FROM DB) ===== */
-
-export interface SubCategory {
-  id: string;
-  name: string;
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  subcategories: SubCategory[];
-}
-
-/* ===== DOMAIN MODELS ===== */
 
 export interface Worker {
   id: string;
   name: string;
   photo?: string;
   dob?: string;
-  primaryCategoryId: string;
+  category: Category;
   rating: number;
   joinedDate: string;
   phone: string;
-  availableDays: string[];
-  scheduleDates: string[];
+  availableDays: string[]; // Recurring days
+  scheduleDates: string[]; // Specific available dates (ISO strings)
   status: 'Active' | 'On Leave' | 'Busy';
 }
 
@@ -37,24 +24,15 @@ export interface Task {
   customerCity?: string;
   customerPincode?: string;
   customerLandmark?: string;
-  categoryId: string;
-  subCategoryIds?: string[];
-  description?: string;
+  category: Category;
+  subCategories?: string[];
+  description: string;
   status: 'Pending' | 'Assigned' | 'In Progress' | 'Completed' | 'Cancelled';
   requestedDate: string;
   assignedWorkerId?: string;
   createdAt: string;
 }
 
-/* ===== UI ===== */
-
-export type View =
-  | 'Home'
-  | 'About'
-  | 'Contact'
-  | 'AdminLogin'
-  | 'AdminDashboard'
-  | 'WorkerDashboard';
-
+export type View = 'Home' | 'About' | 'Contact' | 'AdminLogin' | 'AdminDashboard' | 'WorkerDashboard';
 export type AdminSubView = 'Overview' | 'Workers' | 'Tasks';
 export type WorkerSubView = 'Jobs' | 'Schedule' | 'Profile';
